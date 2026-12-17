@@ -1,0 +1,159 @@
+{
+  "timestamp": "2026-12-17T18:16:16.218Z",
+  "browser": "160.0.8195.19",
+  "externalRequests": [],
+  "consoleErrors": [],
+  "measurementsCheck": {
+    "stableDesktop1": true,
+    "railWidthPx": 52,
+    "orangeActiveCount": 1,
+    "tier1HeightPx": 44,
+    "tier2HeightPx": 46,
+    "tier3HeightPx": 40,
+    "ctaBg": "rgb(29, 91, 214)",
+    "ctaRadius": "6px",
+    "a4AspectRatio": 0.7071,
+    "inspectorWidthPx": 352,
+    "blockPickerCols": 3,
+    "frameCount": 9,
+    "frameOverlapPairs": 0,
+    "screenshotStable": true
+  },
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "studioBodyCols": 2,
+      "railVisible": true,
+      "mobBarVisible": false
+    },
+    {
+      "viewport": "1180x900",
+      "scrollWidth": 1180,
+      "innerWidth": 1180,
+      "overflow": false,
+      "studioBodyCols": 2,
+      "railVisible": true,
+      "mobBarVisible": false
+    },
+    {
+      "viewport": "1179x900",
+      "scrollWidth": 1179,
+      "innerWidth": 1179,
+      "overflow": false,
+      "studioBodyCols": 2,
+      "railVisible": true,
+      "mobBarVisible": false
+    },
+    {
+      "viewport": "861x1180",
+      "scrollWidth": 861,
+      "innerWidth": 861,
+      "overflow": false,
+      "studioBodyCols": 2,
+      "railVisible": true,
+      "mobBarVisible": false
+    },
+    {
+      "viewport": "859x1180",
+      "scrollWidth": 859,
+      "innerWidth": 859,
+      "overflow": false,
+      "studioBodyCols": 1,
+      "railVisible": false,
+      "mobBarVisible": true
+    },
+    {
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "studioBodyCols": 1,
+      "railVisible": false,
+      "mobBarVisible": true
+    }
+  ],
+  "interactions": {
+    "kiAgentSynthesis": {
+      "beforeBlocks": 9,
+      "afterBlocks": 11,
+      "traceSteps": 3,
+      "passed": true
+    },
+    "solverComparison": {
+      "naiveGreedyScore": 59,
+      "simulatedAnnealingScore": 98,
+      "improvement": 39,
+      "passed": true
+    },
+    "autoRepairFlow": {
+      "initialRepairableCount": 4,
+      "remainingViolations": 0,
+      "repairedScore": 98,
+      "passed": true
+    },
+    "exportAndOidc": {
+      "idmlValidHeader": true,
+      "jsonValidSchema": true,
+      "oidcRoleSwitched": true
+    }
+  },
+  "axeWcag22AA": [
+    {
+      "state": "1440-tab-blocks",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "state": "1440-tab-rules",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "state": "1440-tab-export",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "state": "390-mobile-canvas",
+      "violations": 0,
+      "details": []
+    }
+  ],
+  "designlangSlop": {
+    "url": "http://127.0.0.1:4210",
+    "readAt": "2026-12-17T18:16:23.066Z",
+    "generic": {
+      "score": 0,
+      "band": "distinct",
+      "flags": []
+    },
+    "unreadable": null
+  },
+  "designlangVerifyUi": {
+    "pass": true,
+    "onBrand": 96,
+    "generic": 0,
+    "genericBand": "distinct",
+    "tells": [],
+    "issues": [
+      {
+        "token": "radius",
+        "where": "element",
+        "viewport": 390,
+        "viewports": [
+          390,
+          768,
+          1280
+        ],
+        "scheme": "light",
+        "state": "default",
+        "expected": "8px",
+        "actual": "50px",
+        "severity": "warn"
+      }
+    ]
+  }
+}

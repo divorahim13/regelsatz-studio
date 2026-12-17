@@ -1,0 +1,62 @@
+{
+  "project": "RegelSatz Studio",
+  "version": "1.0.0-ui-locked",
+  "capturedAt": "2026-12-18T00:59:00Z",
+  "references": {
+    "shell_and_canvas": {
+      "title": "Document Builder para CRM • B2B • SaaS (Willy Leal)",
+      "url": "https://dribbble.com/shots/26062983-Document-Builder-para-CRM-B2B-SaaS",
+      "localScreenshot": "references/ref-shell-document-builder.png",
+      "scope": "3-pane studio layout, 52px left icon rail with single burnt-orange active square, 3-tier top header/action/formatting bars, centered white A4 paper sheet with dashed blue frame guides, right tabbed inspector with 3-column wireframe block cards"
+    },
+    "tokens_and_hairlines": {
+      "title": "DES® | Design Education Series® by Obys® (Awwwards SOTD)",
+      "url": "https://des.obys.agency",
+      "localScreenshot": "references/ref-tokens-des-obys.png",
+      "scope": "Flat neutral #F2F2F2/#F3F4F6 chrome, #17191A primary ink, 1px hairline borders, 12-column canonical page grid, restrained 6-8px radii"
+    },
+    "score_inspector": {
+      "title": "Bloggo — Article Detail with Scoring (Fikri Studio)",
+      "url": "https://dribbble.com/shots/27023994-Bloggo-Article-Detail-with-Scoring-for-SaaS-Blog-AI-Platform",
+      "scope": "Semi-circular 0-100 compliance score gauge, delta badge vs baseline, tabular rule-violation rows with colored severity dots"
+    }
+  },
+  "targets": [
+    {
+      "id": "left-tool-rail",
+      "viewport": "1440x900",
+      "certainty": "measured",
+      "expected": { "widthPx": 52, "bg": "#f8fafc", "borderRight": "1px solid #e2e6ec", "activeAccentIconCount": 1, "activeAccentBg": "#d95409" }
+    },
+    {
+      "id": "top-chrome-stack",
+      "viewport": "1440x900",
+      "certainty": "measured",
+      "expected": { "tierCount": 3, "appHeaderHeightPx": 44, "docBarHeightPx": 46, "ribbonHeightPx": 40, "primaryCtaBg": "#1d5bd6", "primaryCtaRadiusPx": 6 }
+    },
+    {
+      "id": "a4-paper-stage",
+      "viewport": "1440x900",
+      "certainty": "measured",
+      "expected": { "aspectRatio": 0.7071, "bg": "#ffffff", "gridColumns": 12, "bleedMm": 3, "serifHeadline": true }
+    },
+    {
+      "id": "right-inspector-panel",
+      "viewport": "1440x900",
+      "certainty": "measured",
+      "expected": { "widthPx": 352, "tabs": ["Bausteine & KI", "Regeln & Löser", "Export & OIDC"], "blockPickerColumns": 3 }
+    },
+    {
+      "id": "intentional-exception-rail-orange",
+      "viewport": "all",
+      "certainty": "intentional_exception",
+      "expected": { "description": "Only the active primary studio rail button uses #ea580c fill; all other rail icons remain neutral monochrome so pattern-completion bias must not uniformize or multiply the orange fill." }
+    },
+    {
+      "id": "responsive-breakpoint-860",
+      "viewport": "859x1180 vs 861x1180",
+      "certainty": "measured",
+      "expected": { "below860": "single-column mobile/tablet switcher without horizontal overflow", "from860": "3-pane studio grid without horizontal overflow" }
+    }
+  ]
+}

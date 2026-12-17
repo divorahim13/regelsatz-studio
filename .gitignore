@@ -1,0 +1,9 @@
+# Node / Angular build caches
+node_modules/
+**/node_modules/
+apps/web/.angular/
+apps/web/dist/
+.local-pg/
+*.log
+.DS_Store
+Thumbs.db
