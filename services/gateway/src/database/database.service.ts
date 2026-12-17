@@ -78,7 +78,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         `
         INSERT INTO documents (code, scenario_id, title, sector, subtitle, rules_json, blocks_json, version, updated_by)
         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, 1, 'system_seed')
-        ON CONFLICT (code) DO NOTHING
+        ON CONFLICT (code) DO UPDATE
+        SET blocks_json = EXCLUDED.blocks_json,
+            rules_json = EXCLUDED.rules_json,
+            title = EXCLUDED.title,
+            subtitle = EXCLUDED.subtitle
+        WHERE documents.updated_by = 'system_seed'
         `,
         [
           sc.code,

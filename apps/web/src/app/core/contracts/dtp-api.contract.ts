@@ -42,6 +42,7 @@ export interface DtpContentBlock {
   eyebrow?: string;
   body: string;
   secondaryBody?: string;
+  tableHeaders?: [string, string, string];
   tableRows?: Array<{ col1: string; col2: string; col3: string }>;
   metrics?: Array<{ value: string; label: string }>;
   preferredColSpan: 4 | 6 | 8 | 12;
@@ -158,6 +159,18 @@ export interface OidcSessionState {
   jwtPreview: string;
   accessToken?: string;
   backendMode?: 'live' | 'offline-fallback';
+}
+
+export interface AuditRunSummary {
+  id: string;
+  document_code: string;
+  algorithm: string;
+  score: number;
+  delta_vs_greedy: number;
+  hard_violations: number;
+  layout_checksum: string;
+  actor_sub: string;
+  created_at: string;
 }
 
 export interface PresetScenario {

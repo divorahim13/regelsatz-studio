@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T19:11:06.381Z",
+  "timestamp": "2026-12-17T19:31:25.503Z",
   "liveUrl": "http://127.0.0.1:4200",
   "consoleErrors": [],
   "pageErrors": [],
@@ -203,16 +203,19 @@
     },
     "all11TilesAndUndoRedo": {
       "initialSuppCount": 6,
-      "afterAll11": 17,
-      "afterDelete": 16,
+      "afterAll11": 16,
+      "afterDelete": 15,
       "tableRowsCount": 5,
       "kpiItemsCount": 8,
       "twoColParas": 2,
+      "addedFigures": 1,
       "passed": true
     },
     "tier3Formatting": {
+      "hasNumberedList": true,
       "fontSize": "18px",
       "textAlign": "center",
+      "undoFormattingWorked": true,
       "passed": true
     },
     "scenariosAndAutoRepair": {
@@ -224,8 +227,8 @@
       "passed": true
     },
     "postgresPersistence": {
-      "runsBefore": 133,
-      "runsAfter": 134,
+      "runsBefore": 274,
+      "runsAfter": 275,
       "passed": true
     },
     "kiPipelineAndPiiGuard": {
@@ -238,7 +241,7 @@
       "idmlFile": "hs-dtp-2027-04.idml.xml",
       "jsonFile": "hs-dtp-2027-04.dtp.json",
       "pdfFile": "hs-dtp-2027-04.pdf",
-      "pdfBytes": 3910,
+      "pdfBytes": 3908,
       "pkceTokenExchanges": 2,
       "passed": true
     }

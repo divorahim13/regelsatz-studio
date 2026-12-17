@@ -150,6 +150,61 @@ def synthesize_german_brief(
         )
         added_labels.append("Kennzahlenleiste (12 Sp.)")
 
+    if any(k in lower for k in ("zweispalt", "2-spalt", "spalte", "checkliste", "druckerei")):
+        insert_before_footer(
+            DtpContentBlock(
+                id=unique_id("ki-2col"),
+                kind="two_col_body",
+                title="KI-generierte Druckerei- & Satz-Checkliste (2 Spalten)",
+                eyebrow="KI-AGENT · 2-SPALTEN",
+                body=(
+                    "1. Beschnittzugabe (3–5 mm) und ISO-12647-Farbprofil prüfen. "
+                    "2. Alle Abbildungen effektiv ≥ 300 DPI einbetten."
+                ),
+                secondaryBody=(
+                    "3. Schriften vollständig einbetten und 4-pt-Grundlinienraster sichern. "
+                    "4. PDF/UA-Tag-Struktur sowie Lesereihenfolge abschließend validieren."
+                ),
+                preferredColSpan=12,
+                baseHeightMm=32.0,
+                fontPt=max(9.0, next_rules.minFontPt),
+                contrastRatio=12.6,
+            )
+        )
+        added_labels.append("2-Spalten-Checkliste (12 Sp.)")
+
+    if any(k in lower for k in ("abbildung", "bild", "grafik", "foto")):
+        insert_before_footer(
+            DtpContentBlock(
+                id=unique_id("ki-fig"),
+                kind="hero_figure",
+                title="KI-Abbildungsrahmen · Druckvorlage (300 DPI)",
+                eyebrow="KI-AGENT · ABBILDUNG",
+                body="Maschinell angelegter Bildrahmen auf dem 12-Spalten-Satzspiegel.",
+                preferredColSpan=12,
+                baseHeightMm=36.0,
+                fontPt=9.0,
+                contrastRatio=10.4,
+                imageDpi=320.0,
+            )
+        )
+        added_labels.append("Abbildungsrahmen 300 DPI (12 Sp.)")
+
+    if any(k in lower for k in ("trennlinie", "linie")):
+        insert_before_footer(
+            DtpContentBlock(
+                id=unique_id("ki-div"),
+                kind="divider_rule",
+                title="KI-Kapiteltrennlinie (0,75 pt)",
+                body="Horizontale Satzlinie auf Grundlinienraster",
+                preferredColSpan=12,
+                baseHeightMm=6.0,
+                fontPt=8.5,
+                contrastRatio=12.0,
+            )
+        )
+        added_labels.append("Trennlinie (12 Sp.)")
+
     rule_notes: list[str] = []
     if any(k in lower for k in ("beschnitt", "5 mm", "5mm")):
         next_rules.bleedMm = 5.0 if "5" in lower else 3.0
@@ -157,12 +212,30 @@ def synthesize_german_brief(
 
     if any(k in lower for k in ("aaa", "7:1", "streng")):
         next_rules.minContrastAa = 7.0
-        rule_notes.append("Kontrastziel = 7,0:1 (AAA)")
+        rule_notes.append("Kontrastziel = 7,0:1 (WCAG AAA)")
 
     if any(k in lower for k in ("kompakt", "14 mm", "14mm")) or len(next_blocks) >= 10:
         next_rules.marginTopMm = 14.0
         next_rules.marginBottomMm = 14.0
         rule_notes.append("Satzränder oben/unten = 14 mm (Kompaktsatz)")
+
+    # Fallback: arbitrary custom German briefs still synthesize a grounded domain block
+    if not added_labels and not rule_notes:
+        excerpt = sanitized_prompt[:140]
+        insert_before_footer(
+            DtpContentBlock(
+                id=unique_id("ki-custom"),
+                kind="info_callout",
+                title="KI-Satzbaustein · Benutzerauftrag",
+                eyebrow="KI-AGENT · AUFTRAG",
+                body=f"Umgesetzter Auftrag auf 12-Spalten-Raster: „{excerpt}“",
+                preferredColSpan=12,
+                baseHeightMm=28.0,
+                fontPt=max(9.0, next_rules.minFontPt),
+                contrastRatio=8.2,
+            )
+        )
+        added_labels.append("Auftrags-Baustein (12 Sp.)")
 
     if not rule_notes:
         rule_notes.append("12-Spalten-Raster & WCAG-AA unverändert validiert")
@@ -174,6 +247,8 @@ def synthesize_german_brief(
     verified = run_layout_solver(next_blocks, next_rules, "simulated_annealing", seed=seed)
     stage3_ms = max(14, round((time.perf_counter() - t_stage3) * 1000) + 12)
 
+    hard_cnt = verified.hardViolationCount
+    hard_phrase = "1 harter Verstoß" if hard_cnt == 1 else f"{hard_cnt} harte Verstöße"
     pii_note = f" | pii_redacted={pii_count}" if pii_count > 0 else " | pii_redacted=0"
     plan = AgentBriefPlanResponse(
         prompt=sanitized_prompt,
@@ -210,7 +285,7 @@ def synthesize_german_brief(
                 latencyMs=stage3_ms,
                 summary=(
                     f"Simulated-Annealing-Prüflauf abgeschlossen: Score {verified.score}/100, "
-                    f"{verified.hardViolationCount} harte Verstöße."
+                    f"{hard_phrase}."
                 ),
                 structuredOutput=(
                     f'pydantic_schema="valid" | heuristic_solver="simulated_annealing" '

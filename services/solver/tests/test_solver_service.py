@@ -245,3 +245,59 @@ def test_exporters_xml_json_pdf_and_xml_injection_escaping() -> None:
     assert r_pdf.headers["content-type"] == "application/pdf"
     assert r_pdf.content.startswith(b"%PDF-1.")
     assert len(r_pdf.content) > 1000
+
+
+def test_custom_ki_prompt_and_wcag_aaa_grammar_and_primary_lead_pinning() -> None:
+    blocks = _sample_blocks()
+    # Custom free-text German prompt (Druckerei-Checkliste) must synthesize a real 2-col block
+    res_custom = client.post(
+        "/api/v1/agent/plan",
+        json={
+            "prompt": "Füge eine zweispaltige Checkliste für Druckerei hinzu",
+            "blocks": blocks,
+            "rules": {},
+            "seed": 2027,
+        },
+    )
+    assert res_custom.status_code == 200
+    body_c = res_custom.json()
+    assert body_c["plan"]["addedBlocksCount"] >= 1
+    assert any(b["kind"] == "two_col_body" for b in body_c["blocks"])
+
+    # AAA contrast check must label WCAG AAA and use singular '1 harter Verstoß' when count == 1
+    aaa_res = client.post(
+        "/api/v1/agent/plan",
+        json={
+            "prompt": "Erhöhe Kontrastziel streng auf AAA (7:1) und setze 5 mm Beschnitt.",
+            "blocks": blocks,
+            "rules": {},
+            "seed": 2027,
+        },
+    )
+    assert aaa_res.status_code == 200
+    aaa_body = aaa_res.json()
+    r03_viols = [v for v in aaa_body["verifiedSolverResult"]["violations"] if v["ruleCode"] == "R-03"]
+    assert len(r03_viols) == 1
+    assert "WCAG AAA" in r03_viols[0]["target"]
+    assert "1 harter Verstoß" in aaa_body["plan"]["steps"][2]["summary"]
+
+    # Adding an extra lead_paragraph must NEVER displace the primary blk-lead in Simulated Annealing
+    extra_blocks = list(blocks) + [
+        {
+            "id": "blk-custom-lead-99",
+            "kind": "lead_paragraph",
+            "title": "Zusatzabsatz",
+            "body": "Neu eingefügt.",
+            "preferredColSpan": 12,
+            "baseHeightMm": 24,
+            "fontPt": 9.2,
+            "contrastRatio": 11.5,
+        }
+    ]
+    opt = client.post(
+        "/api/v1/solver/optimize",
+        json={"blocks": extra_blocks, "rules": {}, "algorithm": "simulated_annealing", "seed": 2027},
+    ).json()
+    lead_ids = [f["block"]["id"] for f in opt["frames"] if f["block"]["kind"] == "lead_paragraph"]
+    assert lead_ids[0] == "blk-lead"
+

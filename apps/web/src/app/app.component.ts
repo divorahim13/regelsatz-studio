@@ -3,6 +3,7 @@ import { Component, HostListener, OnInit, computed, inject, signal } from '@angu
 import { FormsModule } from '@angular/forms';
 import {
   AgentBriefPlanResponse,
+  AuditRunSummary,
   ConfigSectionId,
   DesignRuleSet,
   DtpBlockDefinition,
@@ -18,6 +19,22 @@ import {
 } from './core/contracts/dtp-api.contract';
 import { StudioApiService } from './core/services/studio-api.service';
 
+interface FormatStateSnapshot {
+  stylePreset: string;
+  fontFamily: string;
+  fontSizePt: string;
+  textAlign: 'left' | 'center' | 'right' | 'justify';
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  listMode: 'none' | 'bullet' | 'numbered';
+}
+
+interface EditorSnapshot {
+  blocks: DtpContentBlock[];
+  format: FormatStateSnapshot;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -31,6 +48,13 @@ export class AppComponent implements OnInit {
   readonly scenarios = this.api.scenarios;
   readonly blockLibrary = this.api.blockLibrary;
   readonly twelveCols = Array.from({ length: 12 }, (_, i) => i + 1);
+  readonly stylePresetOptions = ['Titel', 'Untertitel', 'Fließtext', 'Normzitat'] as const;
+  readonly fontFamilyOptions = [
+    { value: 'Georgia / Inter', label: 'Schriftart' },
+    { value: 'Georgia Serif', label: 'Georgia Serif' },
+    { value: 'Inter Grotesk', label: 'Inter Grotesk' },
+  ] as const;
+  readonly fontSizeOptions = ['12', '14', '18', '24'] as const;
 
   // Core document & solver state (Signals)
   readonly scenarioCatalog = signal<PresetScenario[]>(this.api.scenarios);
@@ -42,22 +66,42 @@ export class AppComponent implements OnInit {
   readonly rules = signal<DesignRuleSet>({ ...this.api.scenarios[0].rules });
   readonly blocks = signal<DtpContentBlock[]>(this.cloneBlocks(this.api.scenarios[0].blocks));
 
+  // Primary top-fold IDs pinned per scenario so extra inserted Titel/Absatz/Abbildung never hijack top fold
+  readonly primaryHeroId = signal<string>('blk-fig');
+  readonly primaryTitleId = signal<string>('blk-h1');
+  readonly primaryLeadId = signal<string>('blk-lead');
+
   readonly activeAlgorithm = signal<SolverAlgorithmId>('simulated_annealing');
   readonly solverSeed = signal<number>(2027);
-  readonly historyStack = signal<DtpContentBlock[][]>([]);
-  readonly redoStack = signal<DtpContentBlock[][]>([]);
+  readonly historyStack = signal<EditorSnapshot[]>([]);
+  readonly redoStack = signal<EditorSnapshot[]>([]);
   private readonly liveSolverOverride = signal<SolverRunResult | null>(null);
   private solverReqSeq = 0;
   private sliderSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Inspector 2-tab parity with Willy Leal ('options' = Opções, 'config' = Configurações)
   readonly activeTab = signal<InspectorTabId>('options');
   readonly configSection = signal<ConfigSectionId>('solver');
   readonly mobilePane = signal<MobileWorkspacePane>('canvas');
   readonly selectedBlockId = signal<string | null>(null);
-  readonly commandModalOpen = signal<boolean>(false);
+  readonly activeRailSection = signal<'editor' | 'solver' | 'ki' | 'export'>('editor');
 
-  // Formatting ribbon state & DTP guides (clean editorial view by default, toggleable 12-col guides)
+  // Command search & version history modal state
+  readonly commandModalOpen = signal<boolean>(false);
+  readonly modalMode = signal<'search' | 'versions'>('search');
+  readonly modalSearchQuery = signal<string>('');
+  readonly auditRunsHistory = signal<AuditRunSummary[]>([]);
+
+  // Custom Tier 3 dropdown & toast feedback state
+  readonly openFormatMenu = signal<'style' | 'font' | 'size' | null>(null);
+  readonly statusToast = signal<string | null>(null);
+
+  // HTML5 Drag-and-Drop state
+  readonly draggingTile = signal<DtpBlockDefinition | null>(null);
+  readonly isDropZoneOver = signal<boolean>(false);
+
+  // Formatting ribbon state & DTP guides
   readonly selectedStylePreset = signal<string>('Titel');
   readonly selectedFontFamily = signal<string>('Georgia / Inter');
   readonly selectedFontSizePt = signal<string>('14');
@@ -65,10 +109,10 @@ export class AppComponent implements OnInit {
   readonly boldActive = signal<boolean>(false);
   readonly italicActive = signal<boolean>(false);
   readonly underlineActive = signal<boolean>(false);
+  readonly listMode = signal<'none' | 'bullet' | 'numbered'>('none');
 
   readonly showDtpGuides = signal<boolean>(false);
   readonly showBaseline4pt = signal<boolean>(false);
-  readonly showReadingOrder = signal<boolean>(false);
 
   // KI-Agenten-Pipeline state
   readonly agentPrompt = signal<string>(
@@ -80,6 +124,11 @@ export class AppComponent implements OnInit {
   readonly exportFormat = signal<'idml' | 'json'>('idml');
   readonly copyFeedback = signal<string | null>(null);
   readonly oidcSession = signal<OidcSessionState | null>(null);
+
+  // RBAC computed guard: publikations_pruefer is read-only auditor
+  readonly isReadOnlyRole = computed(
+    () => this.oidcSession()?.roles[0] === 'publikations_pruefer'
+  );
 
   // Live heuristic solver evaluation (instant deterministic compute + authoritative FastAPI/PG hydration)
   readonly localSolverResult = computed(() =>
@@ -98,6 +147,62 @@ export class AppComponent implements OnInit {
       return live;
     }
     return local;
+  });
+
+  readonly heroFrame = computed(() => {
+    const pid = this.primaryHeroId();
+    return (
+      this.solverResult().frames.find((f) => f.block.id === pid) ??
+      this.solverResult().frames.find((f) => f.block.kind === 'hero_figure') ??
+      null
+    );
+  });
+
+  readonly titleFrame = computed(() => {
+    const pid = this.primaryTitleId();
+    return (
+      this.solverResult().frames.find((f) => f.block.id === pid) ??
+      this.solverResult().frames.find((f) => f.block.kind === 'editorial_title') ??
+      null
+    );
+  });
+
+  readonly leadFrame = computed(() => {
+    const pid = this.primaryLeadId();
+    return (
+      this.solverResult().frames.find((f) => f.block.id === pid) ??
+      this.solverResult().frames.find((f) => f.block.kind === 'lead_paragraph') ??
+      null
+    );
+  });
+
+  readonly supplementaryFrames = computed(() => {
+    const heroId = this.heroFrame()?.block.id;
+    const titleId = this.titleFrame()?.block.id;
+    const leadId = this.leadFrame()?.block.id;
+    return this.solverResult().frames.filter(
+      (f) => f.block.id !== heroId && f.block.id !== titleId && f.block.id !== leadId
+    );
+  });
+
+  readonly leadParagraphSentences = computed<string[]>(() => {
+    const body = this.leadFrame()?.block.body ?? '';
+    const parts = body
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return parts.length > 0 ? parts : [body];
+  });
+
+  readonly selectedFrame = computed<PlacedDtpFrame | null>(() => {
+    const id = this.selectedBlockId();
+    if (!id) return null;
+    return this.solverResult().frames.find((f) => f.block.id === id) ?? null;
+  });
+
+  readonly activeFontLabel = computed(() => {
+    const val = this.selectedFontFamily();
+    return this.fontFamilyOptions.find((o) => o.value === val)?.label ?? 'Schriftart';
   });
 
   readonly activeHeadlineFont = computed<string | null>(() => {
@@ -119,31 +224,50 @@ export class AppComponent implements OnInit {
     return Number.isFinite(parsed) && parsed !== 14 ? parsed : null;
   });
 
-  readonly heroFrame = computed(() =>
-    this.solverResult().frames.find((f) => f.block.kind === 'hero_figure') ?? null
-  );
+  readonly activeHeadlineStyleClass = computed<string>(() => {
+    const p = this.selectedStylePreset();
+    if (p === 'Untertitel') return 'preset-untertitel';
+    if (p === 'Fließtext') return 'preset-fliesstext';
+    if (p === 'Normzitat') return 'preset-normzitat';
+    return '';
+  });
 
-  readonly titleFrame = computed(() =>
-    this.solverResult().frames.find((f) => f.block.kind === 'editorial_title') ?? null
-  );
+  // Dynamic Satzrand visual feedback on desktop paper (null at default 16 mm -> preserves exact 56px locked CSS)
+  readonly activePaperSidePaddingPx = computed<number | null>(() => {
+    const marginMm = this.rules().marginSideMm;
+    if (marginMm === 16) return null;
+    return Math.round(56 + (marginMm - 16) * 3.5);
+  });
 
-  readonly leadFrame = computed(() =>
-    this.solverResult().frames.find((f) => f.block.kind === 'lead_paragraph') ?? null
-  );
+  // Scenario-specific hero framing mood so switching scenarios differentiates the banner visibly
+  readonly heroScenarioClass = computed<string>(() => {
+    const id = this.activeScenarioId();
+    if (id === 'behoerde-merkblatt-audit') return 'hero-tone-behoerde';
+    if (id === 'verband-jahresbericht') return 'hero-tone-verband';
+    return '';
+  });
 
-  readonly supplementaryFrames = computed(() => {
-    const heroId = this.heroFrame()?.block.id;
-    const titleId = this.titleFrame()?.block.id;
-    const leadId = this.leadFrame()?.block.id;
-    return this.solverResult().frames.filter(
-      (f) => f.block.id !== heroId && f.block.id !== titleId && f.block.id !== leadId
+  readonly isTitleTargeted = computed(() => this.selectedBlockId() === this.titleFrame()?.block.id);
+
+  readonly filteredScenarios = computed(() => {
+    const q = this.modalSearchQuery().trim().toLowerCase();
+    const list = this.scenarioCatalog();
+    if (!q) return list;
+    return list.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.sector.toLowerCase().includes(q) ||
+        s.documentCode.toLowerCase().includes(q) ||
+        s.subtitle.toLowerCase().includes(q)
     );
   });
 
-  readonly selectedFrame = computed<PlacedDtpFrame | null>(() => {
-    const id = this.selectedBlockId();
-    if (!id) return null;
-    return this.solverResult().frames.find((f) => f.block.id === id) ?? null;
+  readonly filteredBlockLibrary = computed(() => {
+    const q = this.modalSearchQuery().trim().toLowerCase();
+    if (!q) return [];
+    return this.blockLibrary.filter(
+      (b) => b.label.toLowerCase().includes(q) || b.shortTag.toLowerCase().includes(q)
+    );
   });
 
   readonly scoreArcDashOffset = computed(() => {
@@ -196,19 +320,38 @@ export class AppComponent implements OnInit {
     }
   }
 
+  @HostListener('window:click')
+  closeMenusOnOutsideClick(): void {
+    if (this.openFormatMenu() !== null) {
+      this.openFormatMenu.set(null);
+    }
+  }
+
   @HostListener('window:keydown', ['$event'])
   handleGlobalShortcut(ev: KeyboardEvent): void {
-    const tag = (ev.target as HTMLElement | null)?.tagName?.toLowerCase();
-    const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const target = ev.target as HTMLElement | null;
+    const tag = target?.tagName?.toLowerCase();
+    const isEditable =
+      tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target?.isContentEditable);
 
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
-      this.commandModalOpen.update((v) => !v);
+      if (this.commandModalOpen() && this.modalMode() === 'search') {
+        this.commandModalOpen.set(false);
+      } else {
+        this.openSearchModal();
+      }
       return;
     }
-    if (ev.key === 'Escape' && this.commandModalOpen()) {
-      this.commandModalOpen.set(false);
-      return;
+    if (ev.key === 'Escape') {
+      if (this.openFormatMenu() !== null) {
+        this.openFormatMenu.set(null);
+        return;
+      }
+      if (this.commandModalOpen()) {
+        this.commandModalOpen.set(false);
+        return;
+      }
     }
     if (!isEditable && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
       ev.preventDefault();
@@ -222,6 +365,175 @@ export class AppComponent implements OnInit {
     if (!isEditable && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') {
       ev.preventDefault();
       this.redo();
+    }
+  }
+
+  openSearchModal(): void {
+    this.modalMode.set('search');
+    this.modalSearchQuery.set('');
+    this.commandModalOpen.set(true);
+  }
+
+  async openVersionHistoryModal(): Promise<void> {
+    this.modalMode.set('versions');
+    this.commandModalOpen.set(true);
+    const runs = await this.api.fetchAuditRuns(10);
+    this.auditRunsHistory.set(runs);
+  }
+
+  openBellNotifications(): void {
+    this.activeTab.set('config');
+    this.configSection.set('solver');
+    this.activeRailSection.set('solver');
+    this.mobilePane.set('config');
+    const violCount = this.solverResult().violations.length;
+    this.showToast(
+      violCount === 0
+        ? `Regel-Audit bestanden: Score ${this.solverResult().score}/100 · 0 Befunde`
+        : violCount === 1
+        ? '1 offener Regel-Befund im Dokument-Editor angezeigt'
+        : `${violCount} offene Regel-Befunde im Dokument-Editor angezeigt`
+    );
+  }
+
+  openAvatarSession(): void {
+    this.activeTab.set('config');
+    this.configSection.set('export');
+    this.activeRailSection.set('export');
+    this.mobilePane.set('config');
+    const s = this.oidcSession();
+    if (s) {
+      this.showToast(`OIDC PKCE (${s.pkceMethod}) aktiv · ${s.displayName} · Rolle: ${s.roles[0]}`);
+    }
+  }
+
+  toggleFormatMenu(menu: 'style' | 'font' | 'size', ev: Event): void {
+    ev.stopPropagation();
+    this.openFormatMenu.update((cur) => (cur === menu ? null : menu));
+  }
+
+  selectStylePreset(preset: string, ev: Event): void {
+    ev.stopPropagation();
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.selectedStylePreset.set(preset);
+    this.openFormatMenu.set(null);
+  }
+
+  selectFontFamily(value: string, ev: Event): void {
+    ev.stopPropagation();
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.selectedFontFamily.set(value);
+    this.openFormatMenu.set(null);
+  }
+
+  selectFontSize(pt: string, ev: Event): void {
+    ev.stopPropagation();
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.selectedFontSizePt.set(pt);
+    this.openFormatMenu.set(null);
+  }
+
+  toggleBold(): void {
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.boldActive.update((v) => !v);
+  }
+
+  toggleItalic(): void {
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.italicActive.update((v) => !v);
+  }
+
+  toggleUnderline(): void {
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.underlineActive.update((v) => !v);
+  }
+
+  setTextAlign(mode: 'left' | 'center' | 'right' | 'justify'): void {
+    if (!this.ensureWritable()) return;
+    if (this.textAlignMode() === mode) return;
+    this.pushUndoSnapshot();
+    this.textAlignMode.set(mode);
+  }
+
+  toggleListMode(mode: 'bullet' | 'numbered'): void {
+    if (!this.ensureWritable()) return;
+    this.pushUndoSnapshot();
+    this.listMode.update((cur) => (cur === mode ? 'none' : mode));
+  }
+
+  onHeadlineBlur(ev: FocusEvent): void {
+    const el = ev.target as HTMLElement | null;
+    const text = el?.textContent?.trim();
+    const tf = this.titleFrame();
+    if (!text || !tf || text === tf.block.title) return;
+    if (!this.ensureWritable()) {
+      if (el) el.textContent = tf.block.title;
+      return;
+    }
+    this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
+    this.blocks.update((list) =>
+      list.map((b) => (b.id === tf.block.id ? { ...b, title: text } : b))
+    );
+    void this.syncSolverWithBackend();
+  }
+
+  onLeadBodyBlur(ev: FocusEvent): void {
+    const el = ev.target as HTMLElement | null;
+    const text = el?.textContent?.trim();
+    const lf = this.leadFrame();
+    if (!text || !lf || text === lf.block.body) return;
+    if (!this.ensureWritable()) {
+      if (el) el.textContent = lf.block.body;
+      return;
+    }
+    this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
+    this.blocks.update((list) =>
+      list.map((b) => (b.id === lf.block.id ? { ...b, body: text } : b))
+    );
+    void this.syncSolverWithBackend();
+  }
+
+  // HTML5 Drag & Drop handlers for right-panel tiles -> 'Hier ablegen' dropzone
+  onTileDragStart(ev: DragEvent, def: DtpBlockDefinition): void {
+    this.draggingTile.set(def);
+    if (ev.dataTransfer) {
+      ev.dataTransfer.effectAllowed = 'copy';
+      ev.dataTransfer.setData('text/plain', def.label);
+    }
+  }
+
+  onTileDragEnd(): void {
+    this.draggingTile.set(null);
+    this.isDropZoneOver.set(false);
+  }
+
+  onDropZoneDragOver(ev: DragEvent): void {
+    ev.preventDefault();
+    if (ev.dataTransfer) {
+      ev.dataTransfer.dropEffect = 'copy';
+    }
+    this.isDropZoneOver.set(true);
+  }
+
+  onDropZoneDragLeave(): void {
+    this.isDropZoneOver.set(false);
+  }
+
+  onDropZoneDrop(ev: DragEvent): void {
+    ev.preventDefault();
+    this.isDropZoneOver.set(false);
+    const dragged = this.draggingTile();
+    this.draggingTile.set(null);
+    if (dragged) {
+      this.addBlockFromLibrary(dragged);
     }
   }
 
@@ -240,16 +552,21 @@ export class AppComponent implements OnInit {
     this.documentSector.set(found.sector);
     this.documentVersion.set(found.version ?? 1);
     this.rules.set({ ...found.rules });
-    this.blocks.set(this.cloneBlocks(found.blocks));
+    const cloned = this.cloneBlocks(found.blocks);
+    this.blocks.set(cloned);
+    this.pinPrimaryIds(cloned);
     this.selectedBlockId.set(null);
     this.lastAgentPlan.set(null);
+    this.listMode.set('none');
     if (found.id === 'behoerde-merkblatt-audit') {
       this.activeAlgorithm.set('naive_greedy');
       this.activeTab.set('config');
       this.configSection.set('solver');
+      this.activeRailSection.set('solver');
       this.showDtpGuides.set(true);
     } else {
       this.activeAlgorithm.set('simulated_annealing');
+      this.activeRailSection.set('editor');
     }
     this.commandModalOpen.set(false);
     void this.syncSolverWithBackend();
@@ -276,18 +593,24 @@ export class AppComponent implements OnInit {
     this.documentSector.set(found.sector);
     this.documentVersion.set(found.version ?? 1);
     this.rules.set({ ...found.rules });
-    this.blocks.set(this.cloneBlocks(found.blocks));
+    const cloned = this.cloneBlocks(found.blocks);
+    this.blocks.set(cloned);
+    this.pinPrimaryIds(cloned);
     this.selectedBlockId.set(null);
     this.lastAgentPlan.set(null);
     this.activeAlgorithm.set('simulated_annealing');
     this.activeTab.set('options');
+    this.activeRailSection.set('editor');
     this.showDtpGuides.set(false);
+    this.showBaseline4pt.set(false);
+    this.selectedStylePreset.set('Titel');
     this.selectedFontFamily.set('Georgia / Inter');
     this.selectedFontSizePt.set('14');
     this.textAlignMode.set('left');
     this.boldActive.set(false);
     this.italicActive.set(false);
     this.underlineActive.set(false);
+    this.listMode.set('none');
     void this.syncSolverWithBackend();
   }
 
@@ -303,6 +626,7 @@ export class AppComponent implements OnInit {
     this.solverSeed.update((s) => s + 1);
     this.activeTab.set('config');
     this.configSection.set('solver');
+    this.activeRailSection.set('solver');
     this.mobilePane.set('config');
     void this.syncSolverWithBackend();
     void this.persistCurrentDocument();
@@ -311,28 +635,46 @@ export class AppComponent implements OnInit {
   openCodeExport(): void {
     this.activeTab.set('config');
     this.configSection.set('export');
+    this.activeRailSection.set('export');
     this.mobilePane.set('config');
   }
 
   openKiSection(): void {
     this.activeTab.set('config');
     this.configSection.set('ki');
+    this.activeRailSection.set('ki');
     this.mobilePane.set('config');
   }
 
   addBlockFromLibrary(def: DtpBlockDefinition): void {
+    if (!this.ensureWritable()) return;
     this.pushUndoSnapshot();
     this.liveSolverOverride.set(null);
     const current = this.blocks().slice();
+
+    // Prevent duplicate footer overflow violation: update & select existing imprint_footer cleanly
+    if (def.kind === 'imprint_footer') {
+      const existingFoot = current.find((b) => b.kind === 'imprint_footer');
+      if (existingFoot) {
+        this.selectedBlockId.set(existingFoot.id);
+        this.showToast('Bestehende Fußzeile fokussiert (keine doppelte Fußzeile)');
+        return;
+      }
+    }
+
     const created = this.api.createBlockFromDefinition(def, current.length + 1);
-    const footerIdx = current.findIndex((b) => b.kind === 'imprint_footer');
-    if (footerIdx >= 0 && def.kind !== 'imprint_footer') {
-      current.splice(footerIdx, 0, created);
+    // Insert RIGHT AT the 'Hier ablegen' drop zone (immediately after the primary lead paragraph!)
+    const leadIdx = current.findIndex((b) => b.id === this.primaryLeadId());
+    if (leadIdx >= 0) {
+      current.splice(leadIdx + 1, 0, created);
     } else {
-      current.push(created);
+      const footerIdx = current.findIndex((b) => b.kind === 'imprint_footer');
+      if (footerIdx >= 0) current.splice(footerIdx, 0, created);
+      else current.push(created);
     }
     this.blocks.set(current);
     this.selectedBlockId.set(created.id);
+    this.commandModalOpen.set(false);
     void this.syncSolverWithBackend();
   }
 
@@ -346,9 +688,9 @@ export class AppComponent implements OnInit {
     if (hist.length === 0) return;
     const prev = hist[hist.length - 1];
     this.liveSolverOverride.set(null);
-    this.redoStack.update((r) => [...r, this.cloneBlocks(this.blocks())]);
+    this.redoStack.update((r) => [...r, this.captureSnapshot()]);
     this.historyStack.set(hist.slice(0, -1));
-    this.blocks.set(prev);
+    this.restoreSnapshot(prev);
     void this.syncSolverWithBackend();
   }
 
@@ -357,9 +699,9 @@ export class AppComponent implements OnInit {
     if (rd.length === 0) return;
     const next = rd[rd.length - 1];
     this.liveSolverOverride.set(null);
-    this.historyStack.update((h) => [...h, this.cloneBlocks(this.blocks())]);
+    this.historyStack.update((h) => [...h, this.captureSnapshot()]);
     this.redoStack.set(rd.slice(0, -1));
-    this.blocks.set(next);
+    this.restoreSnapshot(next);
     void this.syncSolverWithBackend();
   }
 
@@ -369,6 +711,7 @@ export class AppComponent implements OnInit {
   }
 
   removeSelectedBlock(): void {
+    if (!this.ensureWritable()) return;
     const selId = this.selectedBlockId();
     if (!selId || this.blocks().length <= 4) return;
     this.pushUndoSnapshot();
@@ -379,6 +722,7 @@ export class AppComponent implements OnInit {
   }
 
   runAgentBrief(): void {
+    if (!this.ensureWritable()) return;
     const text = this.agentPrompt().trim();
     if (!text) return;
     this.pushUndoSnapshot();
@@ -386,7 +730,6 @@ export class AppComponent implements OnInit {
     const snapshotBlocks = this.cloneBlocks(this.blocks());
     const snapshotRules = { ...this.rules() };
 
-    // Instant deterministic preview followed by authoritative FastAPI + PG16 hydration
     const out = this.api.synthesizeFromGermanBrief(text, snapshotBlocks, snapshotRules);
     this.blocks.set(out.blocks);
     this.rules.set(out.rules);
@@ -415,6 +758,7 @@ export class AppComponent implements OnInit {
 
   applyRuleFix(violation: RuleViolation): void {
     if (!violation.fixKey) return;
+    if (violation.fixKey !== 'run_annealing' && !this.ensureWritable()) return;
     this.pushUndoSnapshot();
     this.liveSolverOverride.set(null);
     switch (violation.fixKey) {
@@ -441,7 +785,18 @@ export class AppComponent implements OnInit {
         break;
       case 'fix_orphans':
         this.blocks.update((list) =>
-          list.map((b) => (b.hasOrphanLine ? { ...b, hasOrphanLine: false } : b))
+          list.map((b) =>
+            b.hasOrphanLine
+              ? {
+                  ...b,
+                  hasOrphanLine: false,
+                  body: b.body.replace(
+                    'als unzulässiges Hurenkind und wird von der Regel-Engine sofort gemeldet.',
+                    'als unzulässiges Hurenkind — Umbruch und Laufweite wurden regelkonform harmonisiert.'
+                  ),
+                }
+              : b
+          )
         );
         break;
       case 'fix_margins':
@@ -485,6 +840,11 @@ export class AppComponent implements OnInit {
   async switchOidcRole(role: 'dtp_engineer' | 'publikations_pruefer'): Promise<void> {
     const session = await this.api.createDemoOidcPkceSession(role);
     this.oidcSession.set(session);
+    this.showToast(
+      role === 'publikations_pruefer'
+        ? 'Rolle gewechselt: Prüfer (Nur Lesen, Audit & Export)'
+        : 'Rolle gewechselt: DTP-Engineer (Vollzugriff)'
+    );
   }
 
   async copyExportToClipboard(): Promise<void> {
@@ -515,6 +875,7 @@ export class AppComponent implements OnInit {
     a.download = `${this.documentCode().toLowerCase()}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
+    this.showToast(`${this.documentCode().toLowerCase()}.${ext} exportiert`);
   }
 
   async triggerPrintPdf(): Promise<void> {
@@ -532,9 +893,62 @@ export class AppComponent implements OnInit {
       a.download = `${this.documentCode().toLowerCase()}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+      this.showToast(`DIN-A4-PDF (${this.documentCode().toLowerCase()}.pdf) erstellt & geladen`);
       return;
     }
+    this.showToast('Druckvorschau (DIN A4) geöffnet');
     window.print();
+  }
+
+  private ensureWritable(): boolean {
+    if (this.isReadOnlyRole()) {
+      this.showToast('Prüfer-Rolle (Nur Lesen): Bearbeitung erfordert Rolle DTP-Engineer');
+      return false;
+    }
+    return true;
+  }
+
+  private showToast(message: string): void {
+    this.statusToast.set(message);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.statusToast.set(null);
+      this.toastTimer = null;
+    }, 3200);
+  }
+
+  private pinPrimaryIds(list: DtpContentBlock[]): void {
+    this.primaryHeroId.set(list.find((b) => b.kind === 'hero_figure')?.id ?? '');
+    this.primaryTitleId.set(list.find((b) => b.kind === 'editorial_title')?.id ?? '');
+    this.primaryLeadId.set(list.find((b) => b.kind === 'lead_paragraph')?.id ?? '');
+  }
+
+  private captureSnapshot(): EditorSnapshot {
+    return {
+      blocks: this.cloneBlocks(this.blocks()),
+      format: {
+        stylePreset: this.selectedStylePreset(),
+        fontFamily: this.selectedFontFamily(),
+        fontSizePt: this.selectedFontSizePt(),
+        textAlign: this.textAlignMode(),
+        bold: this.boldActive(),
+        italic: this.italicActive(),
+        underline: this.underlineActive(),
+        listMode: this.listMode(),
+      },
+    };
+  }
+
+  private restoreSnapshot(snap: EditorSnapshot): void {
+    this.blocks.set(this.cloneBlocks(snap.blocks));
+    this.selectedStylePreset.set(snap.format.stylePreset);
+    this.selectedFontFamily.set(snap.format.fontFamily);
+    this.selectedFontSizePt.set(snap.format.fontSizePt);
+    this.textAlignMode.set(snap.format.textAlign);
+    this.boldActive.set(snap.format.bold);
+    this.italicActive.set(snap.format.italic);
+    this.underlineActive.set(snap.format.underline);
+    this.listMode.set(snap.format.listMode);
   }
 
   private async syncSolverWithBackend(): Promise<void> {
@@ -554,7 +968,6 @@ export class AppComponent implements OnInit {
 
   private async persistCurrentDocument(): Promise<void> {
     if (!this.api.isLiveBackendActive()) return;
-    // Respect RBAC cleanly on the client too (server still strictly enforces 403 for non-engineers)
     if (!this.oidcSession()?.roles.includes('dtp_engineer')) return;
     const res = await this.api.saveDocumentViaBackend(
       this.documentCode(),
@@ -571,7 +984,7 @@ export class AppComponent implements OnInit {
   }
 
   private pushUndoSnapshot(): void {
-    this.historyStack.update((h) => [...h.slice(-12), this.cloneBlocks(this.blocks())]);
+    this.historyStack.update((h) => [...h.slice(-18), this.captureSnapshot()]);
     this.redoStack.set([]);
   }
 
@@ -583,6 +996,7 @@ export class AppComponent implements OnInit {
   private cloneBlocks(src: DtpContentBlock[]): DtpContentBlock[] {
     return src.map((b) => ({
       ...b,
+      tableHeaders: b.tableHeaders ? ([...b.tableHeaders] as [string, string, string]) : undefined,
       tableRows: b.tableRows ? b.tableRows.map((r) => ({ ...r })) : undefined,
       metrics: b.metrics ? b.metrics.map((m) => ({ ...m })) : undefined,
     }));

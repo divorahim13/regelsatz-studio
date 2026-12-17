@@ -52,6 +52,7 @@ class DtpContentBlock(BaseModel):
     eyebrow: str | None = Field(default=None, max_length=160)
     body: str = Field(default="", max_length=6000)
     secondaryBody: str | None = Field(default=None, max_length=6000)
+    tableHeaders: list[str] | None = Field(default=None, min_length=3, max_length=3)
     tableRows: list[TableRowItem] | None = Field(default=None, max_length=60)
     metrics: list[MetricItem] | None = Field(default=None, max_length=12)
     preferredColSpan: Literal[4, 6, 8, 12] = 12

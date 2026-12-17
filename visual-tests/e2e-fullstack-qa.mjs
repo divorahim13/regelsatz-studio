@@ -101,15 +101,18 @@ try {
     await page.waitForTimeout(70);
   }
   const afterAll11 = await page.locator('.supp-block').count();
-  assert.equal(afterAll11, initialSuppCount + 11, 'Every single one of the 11 tiles must insert a rendered block');
+  // 10 distinct new blocks inserted + Fußzeile smartly focuses existing footer (preventing duplicate footer violation)
+  assert.equal(afterAll11, initialSuppCount + 10, '10 new blocks inserted + existing Fußzeile focused without duplicate');
 
-  // Verify newly added Tabelle has actual rows & Kennzahlen has KPI items & Spalten has 2 paragraphs
+  // Verify newly added Tabelle has actual rows, Kennzahlen has KPI items, Spalten has 2 paragraphs, Abbildung has real <img>
   const tableRowsCount = await page.locator('.paper-spec-table tbody tr').count();
   const kpiItemsCount = await page.locator('.supp-kpi-item').count();
   const twoColParas = await page.locator('.supp-cols-pair p').count();
+  const addedFigures = await page.locator('.supp-figure-img').count();
   assert.ok(tableRowsCount >= 5, `Expected >= 5 table rows after adding Tabelle tile, got ${tableRowsCount}`);
   assert.ok(kpiItemsCount >= 8, `Expected >= 8 KPI items after adding Kennzahlen tile, got ${kpiItemsCount}`);
   assert.ok(twoColParas >= 2, `Expected >= 2 two-col paragraphs after adding Spalten tile, got ${twoColParas}`);
+  assert.ok(addedFigures >= 1, `Expected real <img> figure after adding Abbildung tile, got ${addedFigures}`);
 
   // Delete currently selected block via 'Entfernen'
   await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
@@ -134,6 +137,7 @@ try {
     tableRowsCount,
     kpiItemsCount,
     twoColParas,
+    addedFigures,
     passed: true,
   };
 
@@ -142,30 +146,44 @@ try {
   await page.waitForTimeout(120);
   assert.equal(await page.locator('.supp-block').count(), initialSuppCount);
 
-  // 3. Tier 3 Formatting Ribbon Controls Functional Check
-  await page.locator('#fmt-size-select').selectOption('18');
-  await page.locator('#fmt-font-select').selectOption('Inter Grotesk');
+  // 3. Tier 3 Custom Dropdowns, Formatting, Lists, Style Preset & Undo
+  await page.locator('#fmt-size-select').click();
+  await page.getByRole('option', { name: '18', exact: true }).click();
+  await page.locator('#fmt-font-select').click();
+  await page.getByRole('option', { name: 'Inter Grotesk', exact: true }).click();
   await page.getByRole('button', { name: 'Zentriert', exact: true }).click();
+  await page.getByRole('button', { name: 'Nummerierte Liste', exact: true }).click();
   await page.waitForTimeout(60);
   const fmtResult = await page.evaluate(() => {
-    const p = document.querySelector('.paper-body-p');
-    const paper = document.querySelector('.doc-paper');
+    const ol = document.querySelector('ol.paper-body-list');
     return {
-      fontSize: getComputedStyle(p).fontSize,
-      textAlign: getComputedStyle(paper).textAlign,
+      hasNumberedList: Boolean(ol),
+      fontSize: ol ? getComputedStyle(ol).fontSize : '',
+      textAlign: ol ? getComputedStyle(ol).textAlign : '',
     };
   });
+  assert.equal(fmtResult.hasNumberedList, true);
   assert.equal(fmtResult.fontSize, '18px');
   assert.equal(fmtResult.textAlign, 'center');
+  // Undo formatting via Ctrl+Z restores paragraph from numbered list!
+  await page.keyboard.press('Control+z');
+  await page.waitForTimeout(60);
+  assert.equal(await page.locator('ol.paper-body-list').count(), 0);
   await page.locator('.doc-close-btn').click();
   await page.waitForTimeout(100);
-  report.checks.tier3Formatting = { ...fmtResult, passed: true };
+  report.checks.tier3Formatting = { ...fmtResult, undoFormattingWorked: true, passed: true };
 
-  // 4. Scenario Switching: Behörde Stress Case -> Full Auto-Repair to 0 Violations -> Verband Factsheet
+  // 4. Scenario Switching via Ctrl+K Search + Behörde Table Headers & Full Auto-Repair + Verband Factsheet
   await page.keyboard.press('Control+k');
   await page.waitForTimeout(80);
+  await page.locator('#modal-search-input').fill('Behörde');
+  await page.waitForTimeout(60);
+  assert.equal(await page.locator('.modal-row').count(), 1);
   await page.locator('.modal-row', { hasText: 'Behörde' }).click();
   await page.waitForTimeout(250);
+
+  const behoerdeTableHead = await page.locator('.paper-spec-table thead tr').textContent();
+  assert.ok(behoerdeTableHead.includes('Antragsart'), `Expected Behörde custom table headers, got ${behoerdeTableHead}`);
 
   const behoerdeLead = await page.locator('.paper-body-p').textContent();
   assert.ok(behoerdeLead.includes('Hurenkind'), 'Behörde scenario must display its own dynamic body copy');
@@ -290,6 +308,12 @@ try {
   // Edge case: Prüfer clicking 'Dokument prüfen' must run live solver WITHOUT triggering a 403 PUT console error
   await page.locator('.gerar-cta-btn').first().click();
   await page.waitForTimeout(300);
+
+  // Edge case: Prüfer trying to insert a block via floating '+' is cleanly blocked by RBAC read-only guard
+  const countBeforePruefer = await page.locator('.supp-block').count();
+  await page.locator('.floating-drag-card').click();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('.supp-block').count(), countBeforePruefer, 'Prüfer read-only role must block canvas mutations');
 
   report.checks.liveExportsAndOidc = {
     idmlFile: idmlDl.suggestedFilename(),

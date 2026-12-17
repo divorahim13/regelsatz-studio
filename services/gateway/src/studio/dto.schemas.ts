@@ -31,6 +31,7 @@ export const dtpBlockSchema = z.object({
   eyebrow: z.string().max(160).nullish(),
   body: z.string().max(6000).default(''),
   secondaryBody: z.string().max(6000).nullish(),
+  tableHeaders: z.array(z.string().min(1).max(120)).length(3).nullish(),
   tableRows: z.array(tableRowSchema).max(60).nullish(),
   metrics: z.array(metricItemSchema).max(12).nullish(),
   preferredColSpan: z.union([z.literal(4), z.literal(6), z.literal(8), z.literal(12)]).default(12),

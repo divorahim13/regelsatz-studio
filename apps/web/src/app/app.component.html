@@ -9,7 +9,7 @@
           class="rail-btn"
           title="Menü &amp; Vorlagen (Strg+K)"
           aria-label="Schnellmenü und Vorlagen öffnen"
-          (click)="commandModalOpen.set(true)"
+          (click)="openSearchModal()"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
@@ -21,9 +21,10 @@
         <button
           type="button"
           class="rail-btn"
+          [class.rail-btn-active]="activeRailSection() === 'solver'"
           title="Heuristik-Score &amp; Übersicht"
           aria-label="Heuristik-Score und Löser öffnen"
-          (click)="activeTab.set('config'); configSection.set('solver'); mobilePane.set('config')"
+          (click)="activeTab.set('config'); configSection.set('solver'); activeRailSection.set('solver'); mobilePane.set('config')"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M4.2 13.5a6.2 6.2 0 1 1 11.6 0" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
@@ -40,7 +41,7 @@
           class="rail-orange-circle"
           title="Dokument-Builder &amp; DTP-Satzspiegel (Aktiv)"
           aria-label="Dokument-Builder Arbeitsfläche aktiv"
-          (click)="activeTab.set('options'); mobilePane.set('canvas')"
+          (click)="activeTab.set('options'); activeRailSection.set('editor'); mobilePane.set('canvas')"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="6.3" stroke="#ffffff" stroke-width="1.6" />
@@ -89,9 +90,10 @@
         <button
           type="button"
           class="rail-btn"
+          [class.rail-btn-active]="activeRailSection() === 'solver'"
           title="Regel-Prüfung &amp; BITV-Check"
           aria-label="Regel-Prüfung anzeigen"
-          (click)="activeTab.set('config'); configSection.set('solver')"
+          (click)="activeTab.set('config'); configSection.set('solver'); activeRailSection.set('solver')"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.55" />
@@ -102,9 +104,9 @@
         <button
           type="button"
           class="rail-btn"
-          title="Publikations-Zeitplan &amp; Versionen"
-          aria-label="Vorlagenauswahl öffnen"
-          (click)="commandModalOpen.set(true)"
+          title="Versionen &amp; Prüfprotokoll (PostgreSQL)"
+          aria-label="Versionen und Prüfprotokoll öffnen"
+          (click)="openVersionHistoryModal()"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <rect x="4" y="5" width="12" height="11" rx="1.8" stroke="currentColor" stroke-width="1.55" />
@@ -115,6 +117,7 @@
         <button
           type="button"
           class="rail-btn"
+          [class.rail-btn-active]="activeRailSection() === 'ki'"
           title="KI-Agenten-Pipeline öffnen"
           aria-label="KI-Agenten-Pipeline öffnen"
           (click)="openKiSection()"
@@ -193,7 +196,7 @@
         type="button"
         class="back-crumb-btn"
         title="Publikationsvorlage wechseln"
-        (click)="commandModalOpen.set(true)"
+        (click)="openSearchModal()"
       >
         <svg class="chev-back" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M10.5 3.2 5.5 8l5 4.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
@@ -206,7 +209,7 @@
           type="button"
           class="search-pill"
           aria-label="Durchsuchen und Vorlagen öffnen (Strg+K)"
-          (click)="commandModalOpen.set(true)"
+          (click)="openSearchModal()"
         >
           <svg class="icon-15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <circle cx="7.2" cy="7.2" r="4.6" stroke="currentColor" stroke-width="1.45" />
@@ -250,12 +253,14 @@
           class="util-icon-btn util-bell"
           title="Regel-Audit Status prüfen"
           aria-label="Regel-Audit Benachrichtigungen"
-          (click)="activeTab.set('config'); configSection.set('solver')"
+          (click)="openBellNotifications()"
         >
           <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path d="M5.2 7.4a3.8 3.8 0 1 1 7.6 0v2.9l1.2 1.6H4l1.2-1.6V7.4ZM7.6 13.8a1.6 1.6 0 0 0 2.8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span class="bell-dot" aria-hidden="true"></span>
+          @if (solverResult().violations.length > 0) {
+            <span class="bell-dot" aria-hidden="true"></span>
+          }
         </button>
 
         <button
@@ -276,7 +281,7 @@
           class="util-icon-btn"
           title="OAuth 2.0 / OIDC PKCE (S256) aktiv"
           aria-label="OAuth 2.0 OIDC Sitzung prüfen"
-          (click)="openCodeExport()"
+          (click)="openAvatarSession()"
         >
           <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.5" />
@@ -284,12 +289,19 @@
           </svg>
         </button>
 
-        <img
-          src="/avatar-divo.jpg"
-          alt="Profil Divo Tarjono"
-          class="user-avatar"
+        <button
+          type="button"
+          class="avatar-btn"
+          aria-label="Benutzerprofil und OIDC-Sitzung anzeigen"
           title="Divo Khairul Rahim Tarjono · OIDC PKCE (S256)"
-        />
+          (click)="openAvatarSession()"
+        >
+          <img
+            src="/avatar-divo.jpg"
+            alt="Profil Divo Tarjono"
+            class="user-avatar"
+          />
+        </button>
       </div>
     </header>
 
@@ -439,60 +451,106 @@
           <span class="fmt-sep" aria-hidden="true"></span>
 
           <div class="fmt-select-wrap">
-            <label class="sr-only" for="fmt-style-select">Absatzstil</label>
-            <select
+            <button
               id="fmt-style-select"
+              type="button"
               class="fmt-clean-select w-style"
-              [ngModel]="selectedStylePreset()"
-              (ngModelChange)="selectedStylePreset.set($event)"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="openFormatMenu() === 'style'"
+              aria-label="Absatzstil wählen"
+              (click)="toggleFormatMenu('style', $event)"
             >
-              <option value="Titel">Titel</option>
-              <option value="Untertitel">Untertitel</option>
-              <option value="Fließtext">Fließtext</option>
-              <option value="Normzitat">Normzitat</option>
-            </select>
-            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+              <span>{{ selectedStylePreset() }}</span>
+              <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (openFormatMenu() === 'style') {
+              <div class="fmt-dropdown-menu" role="listbox" aria-label="Absatzstile">
+                @for (opt of stylePresetOptions; track opt) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="fmt-dropdown-opt"
+                    [class.fmt-dropdown-opt-on]="selectedStylePreset() === opt"
+                    [attr.aria-selected]="selectedStylePreset() === opt"
+                    (click)="selectStylePreset(opt, $event)"
+                  >
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+            }
           </div>
 
           <span class="fmt-sep" aria-hidden="true"></span>
 
           <div class="fmt-select-wrap">
-            <label class="sr-only" for="fmt-font-select">Schriftfamilie</label>
-            <select
+            <button
               id="fmt-font-select"
+              type="button"
               class="fmt-clean-select w-font"
-              [ngModel]="selectedFontFamily()"
-              (ngModelChange)="selectedFontFamily.set($event)"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="openFormatMenu() === 'font'"
+              aria-label="Schriftfamilie wählen"
+              (click)="toggleFormatMenu('font', $event)"
             >
-              <option value="Georgia / Inter">Schriftart</option>
-              <option value="Georgia Serif">Georgia Serif</option>
-              <option value="Inter Grotesk">Inter Grotesk</option>
-            </select>
-            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+              <span>{{ activeFontLabel() }}</span>
+              <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (openFormatMenu() === 'font') {
+              <div class="fmt-dropdown-menu" role="listbox" aria-label="Schriftfamilien">
+                @for (opt of fontFamilyOptions; track opt.value) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="fmt-dropdown-opt"
+                    [class.fmt-dropdown-opt-on]="selectedFontFamily() === opt.value"
+                    [attr.aria-selected]="selectedFontFamily() === opt.value"
+                    (click)="selectFontFamily(opt.value, $event)"
+                  >
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
+            }
           </div>
 
           <span class="fmt-sep" aria-hidden="true"></span>
 
           <div class="fmt-select-wrap">
-            <label class="sr-only" for="fmt-size-select">Schriftgröße in Punkt</label>
-            <select
+            <button
               id="fmt-size-select"
+              type="button"
               class="fmt-clean-select w-size tabular"
-              [ngModel]="selectedFontSizePt()"
-              (ngModelChange)="selectedFontSizePt.set($event)"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="openFormatMenu() === 'size'"
+              aria-label="Schriftgröße in Punkt wählen"
+              (click)="toggleFormatMenu('size', $event)"
             >
-              <option value="12">12</option>
-              <option value="14">14</option>
-              <option value="18">18</option>
-              <option value="24">24</option>
-            </select>
-            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+              <span>{{ selectedFontSizePt() }}</span>
+              <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (openFormatMenu() === 'size') {
+              <div class="fmt-dropdown-menu fmt-dropdown-narrow" role="listbox" aria-label="Schriftgrößen">
+                @for (sz of fontSizeOptions; track sz) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="fmt-dropdown-opt tabular"
+                    [class.fmt-dropdown-opt-on]="selectedFontSizePt() === sz"
+                    [attr.aria-selected]="selectedFontSizePt() === sz"
+                    (click)="selectFontSize(sz, $event)"
+                  >
+                    {{ sz }}
+                  </button>
+                }
+              </div>
+            }
           </div>
 
           <span class="fmt-sep" aria-hidden="true"></span>
@@ -532,7 +590,7 @@
               [class.fmt-icon-on]="boldActive()"
               [attr.aria-pressed]="boldActive()"
               aria-label="Fettschrift"
-              (click)="boldActive.set(!boldActive())"
+              (click)="toggleBold()"
             >
               <strong>B</strong>
             </button>
@@ -543,7 +601,7 @@
               [class.fmt-icon-on]="italicActive()"
               [attr.aria-pressed]="italicActive()"
               aria-label="Kursiv"
-              (click)="italicActive.set(!italicActive())"
+              (click)="toggleItalic()"
             >
               <em>I</em>
             </button>
@@ -554,7 +612,7 @@
               [class.fmt-icon-on]="underlineActive()"
               [attr.aria-pressed]="underlineActive()"
               aria-label="Unterstrichen"
-              (click)="underlineActive.set(!underlineActive())"
+              (click)="toggleUnderline()"
             >
               <span>U</span>
             </button>
@@ -563,7 +621,7 @@
               type="button"
               class="fmt-icon-btn"
               aria-label="Linksbündig"
-              (click)="textAlignMode.set('left')"
+              (click)="setTextAlign('left')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M3.5 4.8h11M3.5 8h7.5M3.5 11.2h11M3.5 14.4h6.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
@@ -575,7 +633,7 @@
               class="fmt-icon-btn"
               [class.fmt-icon-on]="textAlignMode() === 'center'"
               aria-label="Zentriert"
-              (click)="textAlignMode.set('center')"
+              (click)="setTextAlign('center')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M3.5 4.8h11M5.3 8h7.4M3.5 11.2h11M5.8 14.4h6.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
@@ -587,7 +645,7 @@
               class="fmt-icon-btn"
               [class.fmt-icon-on]="textAlignMode() === 'right'"
               aria-label="Rechtsbündig"
-              (click)="textAlignMode.set('right')"
+              (click)="setTextAlign('right')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M3.5 4.8h11M7 8h7.5M3.5 11.2h11M8 14.4h6.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
@@ -599,7 +657,7 @@
               class="fmt-icon-btn"
               [class.fmt-icon-on]="textAlignMode() === 'justify'"
               aria-label="Blocksatz"
-              (click)="textAlignMode.set('justify')"
+              (click)="setTextAlign('justify')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M3.5 4.8h11M3.5 8h11M3.5 11.2h11M3.5 14.4h11" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
@@ -609,10 +667,11 @@
             <button
               type="button"
               class="fmt-icon-btn"
-              title="Lesereihenfolge einblenden"
-              aria-label="Aufzählung und Lesefluss"
-              [class.fmt-icon-on]="showReadingOrder()"
-              (click)="showDtpGuides.set(true); showReadingOrder.set(!showReadingOrder())"
+              title="Aufzählungsliste umschalten"
+              aria-label="Aufzählungsliste"
+              [class.fmt-icon-on]="listMode() === 'bullet'"
+              [attr.aria-pressed]="listMode() === 'bullet'"
+              (click)="toggleListMode('bullet')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="4.3" cy="5.2" r="1" fill="currentColor" />
@@ -625,9 +684,11 @@
             <button
               type="button"
               class="fmt-icon-btn"
-              title="Nummerierte Prüfpunkte"
+              title="Nummerierte Liste umschalten"
               aria-label="Nummerierte Liste"
-              (click)="activeTab.set('config'); configSection.set('solver')"
+              [class.fmt-icon-on]="listMode() === 'numbered'"
+              [attr.aria-pressed]="listMode() === 'numbered'"
+              (click)="toggleListMode('numbered')"
             >
               <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M4.3 4.2v2.4M3.7 10.5h1.4l-1.4 1.8h1.5M7.4 5.2h7.1M7.4 9h7.1M7.4 12.8h7.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
@@ -663,7 +724,10 @@
 
         <!-- SMOOTH MATTE PASTEBOARD + CENTERED WHITE DOCUMENT SHEET (1:1 Slide 1 & Slide 2) -->
         <main class="pasteboard-area" aria-label="DIN-A4-Dokumentblatt">
-          <article class="doc-paper" [style.text-align]="textAlignMode()">
+          <article
+            class="doc-paper"
+            [style.padding-inline.px]="activePaperSidePaddingPx()"
+          >
             <!-- Optional Toggleable 12-Column DTP Overlay & 3mm Bleed Guide -->
             @if (showDtpGuides()) {
               <div class="dtp-grid-layer no-print" aria-hidden="true">
@@ -694,11 +758,12 @@
                   src="/hero-editorial.jpg"
                   alt="Präzisions-Andruckpresse auf Sichtbeton — Satzspiegel-Referenz DIN A4"
                   class="hero-plate-img"
+                  [ngClass]="heroScenarioClass()"
                 />
 
                 @if (showDtpGuides() || hero.violatedRuleCodes.length > 0) {
                   <figcaption class="dtp-hud-chip no-print tabular">
-                    @if (showReadingOrder()) { <b>#{{ hero.orderIndex }}</b> }
+                    @if (showDtpGuides()) { <b>#{{ hero.orderIndex }}</b> }
                     <span>{{ hero.block.imageDpi ?? 300 }} DPI · {{ hero.wMm }}×{{ hero.hMm }} mm</span>
                     @for (v of hero.violatedRuleCodes; track v) {
                       <em class="hud-err">{{ v }}</em>
@@ -708,7 +773,7 @@
               </figure>
             }
 
-            <!-- 2. LARGE BOLD EDITORIAL SERIF HEADLINE (1:1 'Good Pratices for Better Rider') -->
+            <!-- 2. LARGE BOLD EDITORIAL SERIF HEADLINE (Directly Editable + Style Preset Responsive) -->
             @if (titleFrame(); as tf) {
               <div
                 class="paper-title-block"
@@ -717,22 +782,26 @@
               >
                 <h2
                   class="paper-serif-h1"
-                  [class.is-italic]="italicActive()"
-                  [class.is-underlined]="underlineActive()"
+                  [ngClass]="activeHeadlineStyleClass()"
+                  [class.is-italic]="isTitleTargeted() && italicActive()"
+                  [class.is-underlined]="isTitleTargeted() && underlineActive()"
+                  [style.text-align]="isTitleTargeted() ? textAlignMode() : null"
                   [style.font-family]="activeHeadlineFont()"
+                  [attr.contenteditable]="!isReadOnlyRole()"
+                  spellcheck="false"
+                  (blur)="onHeadlineBlur($event)"
                 >
                   {{ tf.block.title }}
                 </h2>
                 @if (showDtpGuides()) {
                   <span class="inline-dtp-meta no-print tabular">
-                    @if (showReadingOrder()) { #{{ tf.orderIndex }} · }
-                    Sp. 1–12 · {{ tf.block.fontPt }} pt Georgia Serif · Kontrast {{ tf.block.contrastRatio }}:1
+                    #{{ tf.orderIndex }} · Sp. 1–12 · {{ tf.block.fontPt }} pt Georgia Serif · Kontrast {{ tf.block.contrastRatio }}:1
                   </span>
                 }
               </div>
             }
 
-            <!-- 3. CRISP 7-8 LINE SANS-SERIF EDITORIAL PARAGRAPH (1:1 body density & line-height) -->
+            <!-- 3. CRISP 7-8 LINE SANS-SERIF EDITORIAL PARAGRAPH (Directly Editable + List Formatting + Alignment) -->
             @if (leadFrame(); as lf) {
               <div
                 class="paper-lead-block"
@@ -740,21 +809,61 @@
                 [class.frame-has-violation]="lf.violatedRuleCodes.length > 0"
                 (click)="selectFrame(lf.block.id, $event)"
               >
-                <p
-                  class="paper-body-p"
-                  [class.is-bold]="boldActive()"
-                  [class.is-italic]="italicActive()"
-                  [class.is-underlined]="underlineActive()"
-                  [style.font-family]="activeBodyFont()"
-                  [style.font-size.px]="activeBodyFontSizePx()"
-                >
-                  {{ lf.block.body }}
-                </p>
+                @if (listMode() === 'bullet') {
+                  <ul
+                    class="paper-body-list"
+                    [class.is-bold]="boldActive()"
+                    [class.is-italic]="italicActive()"
+                    [class.is-underlined]="underlineActive()"
+                    [style.text-align]="textAlignMode()"
+                    [style.font-family]="activeBodyFont()"
+                    [style.font-size.px]="activeBodyFontSizePx()"
+                  >
+                    @for (line of leadParagraphSentences(); track $index) {
+                      <li>{{ line }}</li>
+                    }
+                  </ul>
+                } @else if (listMode() === 'numbered') {
+                  <ol
+                    class="paper-body-list"
+                    [class.is-bold]="boldActive()"
+                    [class.is-italic]="italicActive()"
+                    [class.is-underlined]="underlineActive()"
+                    [style.text-align]="textAlignMode()"
+                    [style.font-family]="activeBodyFont()"
+                    [style.font-size.px]="activeBodyFontSizePx()"
+                  >
+                    @for (line of leadParagraphSentences(); track $index) {
+                      <li>{{ line }}</li>
+                    }
+                  </ol>
+                } @else {
+                  <p
+                    class="paper-body-p"
+                    [class.is-bold]="boldActive()"
+                    [class.is-italic]="italicActive()"
+                    [class.is-underlined]="underlineActive()"
+                    [style.text-align]="textAlignMode()"
+                    [style.font-family]="activeBodyFont()"
+                    [style.font-size.px]="activeBodyFontSizePx()"
+                    [attr.contenteditable]="!isReadOnlyRole()"
+                    spellcheck="false"
+                    (blur)="onLeadBodyBlur($event)"
+                  >
+                    {{ lf.block.body }}
+                  </p>
+                }
               </div>
             }
 
-            <!-- 4. ICONIC 'SOLTAR AQUI' ('Hier ablegen') BLUE INSERTION LINE + FLOATING DRAG CARD + '+' CIRCLE (1:1 Slide 1) -->
-            <div class="dropzone-stage no-print">
+            <!-- 4. ICONIC 'SOLTAR AQUI' ('Hier ablegen') BLUE INSERTION LINE + HTML5 DROP TARGET + FLOATING DRAG CARD -->
+            <div
+              class="dropzone-stage no-print"
+              [class.dropzone-drag-over]="isDropZoneOver()"
+              (dragover)="onDropZoneDragOver($event)"
+              (dragleave)="onDropZoneDragLeave()"
+              (drop)="onDropZoneDrop($event)"
+            >
               <div class="dropzone-line"></div>
               <button
                 type="button"
@@ -839,10 +948,34 @@
                         <p><em>{{ frame.block.body }}</em></p>
                       </div>
                     }
+                    @case ('editorial_title') {
+                      <div class="supp-heading-block">
+                        <span class="supp-kicker tabular">{{ frame.block.eyebrow || 'ZWISCHENTITEL' }}</span>
+                        <h3 class="supp-serif-h2">{{ frame.block.title }}</h3>
+                      </div>
+                    }
+                    @case ('lead_paragraph') {
+                      <div class="supp-paragraph-block">
+                        <p>{{ frame.block.body }}</p>
+                      </div>
+                    }
+                    @case ('hero_figure') {
+                      <figure class="supp-figure-block">
+                        <img
+                          src="/hero-editorial.jpg"
+                          [alt]="frame.block.title"
+                          class="supp-figure-img"
+                        />
+                        <figcaption class="tabular">
+                          <strong>{{ frame.block.title }}</strong>
+                          <span>{{ frame.block.imageDpi ?? 300 }} DPI · {{ frame.wMm }}×{{ frame.hMm }} mm</span>
+                        </figcaption>
+                      </figure>
+                    }
                     @case ('idml_slot') {
                       <div class="supp-card supp-idml">
                         <div class="supp-kicker tabular">
-                          <span>IDML-VARIABLENFELD</span>
+                          <span>{{ frame.block.eyebrow || 'IDML-VARIABLENFELD' }}</span>
                           <span>{{ frame.wMm }}×{{ frame.hMm }} mm</span>
                         </div>
                         <h3>{{ frame.block.title }}</h3>
@@ -864,9 +997,9 @@
                         <table class="paper-spec-table">
                           <thead>
                             <tr>
-                              <th>Prüfkriterium</th>
-                              <th>Sollwert</th>
-                              <th>Status</th>
+                              <th>{{ frame.block.tableHeaders?.[0] ?? 'Prüfkriterium' }}</th>
+                              <th>{{ frame.block.tableHeaders?.[1] ?? 'Sollwert' }}</th>
+                              <th>{{ frame.block.tableHeaders?.[2] ?? 'Status' }}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -964,14 +1097,17 @@
           @if (activeTab() === 'options') {
             <p class="rp-subtitle">Auswählen und einfügen</p>
 
-            <!-- EXACT 3x3 + 2 = 11 TILES WITH LABELS OUTSIDE & BELOW EACH ROUNDED SQUARE -->
+            <!-- EXACT 3x3 + 2 = 11 TILES WITH HTML5 DRAG-AND-DROP + LABELS OUTSIDE & BELOW EACH SQUARE -->
             <div class="tiles-grid-11">
               @for (def of blockLibrary; track def.label; let idx = $index) {
                 <button
                   type="button"
                   class="tile-item"
+                  draggable="true"
+                  (dragstart)="onTileDragStart($event, def)"
+                  (dragend)="onTileDragEnd()"
                   (click)="addBlockFromLibrary(def)"
-                  [attr.aria-label]="def.label + ' Baustein einfügen'"
+                  [attr.aria-label]="def.label + ' Baustein einfügen oder auf Hier ablegen ziehen'"
                 >
                   <span class="tile-square" aria-hidden="true">
                     @switch (idx) {
@@ -1042,7 +1178,7 @@
                           </span>
                         </span>
                       }
-                      <!-- 9. Produto -> Kennzahlen: full-bleed dark top header + 3x2 grid + icon in bottom-right -->
+                      <!-- 9. Kennzahlen -> full-bleed dark top header + 3x2 grid + monochrome KPI chart glyph -->
                       @case (8) {
                         <span class="wf-table-full">
                           <i class="tbl-head"></i>
@@ -1051,9 +1187,9 @@
                             <b></b><b></b>
                             <b class="tbl-cart-cell">
                               <svg viewBox="0 0 16 16" fill="none">
-                                <path d="M2.2 3.2h2l1.3 6.2h6.3l1.4-4.4H5" stroke="#4b515e" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
-                                <circle cx="6.3" cy="12.2" r="1.1" fill="#4b515e" />
-                                <circle cx="11" cy="12.2" r="1.1" fill="#4b515e" />
+                                <rect x="2.5" y="8.5" width="2.5" height="4.8" rx="0.6" fill="#4b515e" />
+                                <rect x="6.7" y="5.5" width="2.5" height="7.8" rx="0.6" fill="#4b515e" />
+                                <rect x="10.9" y="3.2" width="2.5" height="10.1" rx="0.6" fill="#4b515e" />
                               </svg>
                             </b>
                           </span>
@@ -1189,6 +1325,9 @@
                     stroke-linejoin="round"
                     [attr.points]="trajectorySvgPoints()"
                   />
+                  <text x="10" y="13" fill="#4a5160" font-size="9" font-family="monospace">
+                    {{ solverResult().iterations === 1 ? 'Baseline (1 Iter.) · ' + solverResult().score + ' Pkt.' : solverResult().iterations + ' Iter. · Bestwert ' + solverResult().score + '/100' }}
+                  </text>
                 </svg>
               </div>
 
@@ -1196,7 +1335,9 @@
               <div class="cfg-card">
                 <div class="cfg-row-between">
                   <span class="cfg-kicker">REGEL-AUDIT (BITV 2.0 / ISO)</span>
-                  <span class="tabular cfg-meta">{{ solverResult().violations.length }} Befunde</span>
+                  <span class="tabular cfg-meta">
+                    {{ solverResult().violations.length }} {{ solverResult().violations.length === 1 ? 'Befund' : 'Befunde' }}
+                  </span>
                 </div>
 
                 @if (solverResult().violations.length === 0) {
@@ -1367,8 +1508,8 @@
                   <div class="oidc-kv tabular">
                     <span>PKCE S256 Challenge:</span>
                     <code>{{ oidc.codeChallengeS256 }}</code>
-                    <span>Backend-Seam:</span>
-                    <code>NestJS (:4100) + FastAPI (:8100) + PostgreSQL</code>
+                    <span>Berechtigung &amp; Modus:</span>
+                    <code>{{ isReadOnlyRole() ? 'Prüfmodus (Nur Lesen, Audit & Export)' : 'DTP-Engineer (Vollzugriff · PG16 + FastAPI)' }}</code>
                   </div>
                 </div>
               }
@@ -1379,7 +1520,14 @@
     </div>
   </div>
 
-  <!-- CTRL+K SCENARIO & COMMAND MODAL -->
+  <!-- LIVE STATUS TOAST (PDF Download, OIDC Session, Bell Audit, RBAC Read-Only) -->
+  @if (statusToast(); as toast) {
+    <div class="studio-toast no-print" role="status" aria-live="polite">
+      <span>{{ toast }}</span>
+    </div>
+  }
+
+  <!-- CTRL+K SEARCH & VERSION HISTORY MODAL -->
   @if (commandModalOpen()) {
     <div class="modal-mask no-print" (click)="commandModalOpen.set(false)">
       <div
@@ -1390,20 +1538,70 @@
         (click)="$event.stopPropagation()"
       >
         <div class="modal-head">
-          <strong id="modal-heading">Publikationsvorlagen &amp; Prüfszenarien</strong>
+          <strong id="modal-heading">
+            {{ modalMode() === 'versions' ? 'Versionen & Prüfprotokoll (PostgreSQL 16)' : 'Vorlagen & Bausteine durchsuchen' }}
+          </strong>
           <button type="button" class="cfg-mini-btn" (click)="commandModalOpen.set(false)">Esc</button>
         </div>
-        <div class="modal-list">
-          @for (sc of scenarios; track sc.id) {
-            <button type="button" class="modal-row" (click)="loadScenario(sc.id)">
-              <div>
-                <strong>{{ sc.sector }} — {{ sc.title }}</strong>
-                <span>{{ sc.subtitle }}</span>
-              </div>
-              <code class="tabular">{{ sc.documentCode }}</code>
-            </button>
-          }
-        </div>
+
+        @if (modalMode() === 'search') {
+          <div class="modal-search-bar">
+            <label class="sr-only" for="modal-search-input">Vorlagen und Bausteine filtern</label>
+            <input
+              id="modal-search-input"
+              type="search"
+              class="modal-search-input"
+              placeholder="Vorlagen, Sektoren oder Bausteine suchen…"
+              [ngModel]="modalSearchQuery()"
+              (ngModelChange)="modalSearchQuery.set($event)"
+            />
+          </div>
+          <div class="modal-list">
+            @for (sc of filteredScenarios(); track sc.id) {
+              <button type="button" class="modal-row" (click)="loadScenario(sc.id)">
+                <div>
+                  <strong>{{ sc.sector }} — {{ sc.title }}</strong>
+                  <span>{{ sc.subtitle }}</span>
+                </div>
+                <code class="tabular">{{ sc.documentCode }}</code>
+              </button>
+            }
+            @for (blk of filteredBlockLibrary(); track blk.label) {
+              <button type="button" class="modal-row" (click)="addBlockFromLibrary(blk)">
+                <div>
+                  <strong>Baustein einfügen: {{ blk.label }}</strong>
+                  <span>Auf dem 12-Spalten-Satzspiegel unter „Hier ablegen“ platzieren</span>
+                </div>
+                <code class="tabular">{{ blk.shortTag }}</code>
+              </button>
+            }
+            @if (filteredScenarios().length === 0 && filteredBlockLibrary().length === 0) {
+              <p class="modal-empty">Keine passenden Vorlagen oder Bausteine gefunden.</p>
+            }
+          </div>
+        } @else {
+          <div class="modal-list">
+            <div class="modal-version-meta tabular">
+              <span>Aktives Dokument: <strong>{{ documentCode() }}</strong> · Revision v{{ documentVersion() }}</span>
+              <span>Score: <strong>{{ solverResult().score }}/100</strong></span>
+            </div>
+            @if (auditRunsHistory().length > 0) {
+              @for (run of auditRunsHistory(); track run.id) {
+                <div class="modal-row modal-row-static">
+                  <div>
+                    <strong>{{ run.document_code }} · {{ run.algorithm }}</strong>
+                    <span>Score {{ run.score }}/100 (+{{ run.delta_vs_greedy }} vs. Greedy) · {{ run.actor_sub }}</span>
+                  </div>
+                  <code class="tabular">{{ run.layout_checksum.slice(0, 8) }}</code>
+                </div>
+              }
+            } @else {
+              <p class="modal-empty">
+                Aktuelle Sitzung: {{ documentCode() }} (v{{ documentVersion() }}) · Prüfsumme {{ solverResult().layoutChecksum.slice(0, 8) }}.
+              </p>
+            }
+          </div>
+        }
       </div>
     </div>
   }

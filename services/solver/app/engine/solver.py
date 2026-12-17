@@ -224,14 +224,15 @@ def _pack_and_evaluate(
         blk = frame.block
         if blk.contrastRatio < rules.minContrastAa:
             frame.violatedRuleCodes.append("R-03")
+            wcag_level = "WCAG AAA" if rules.minContrastAa >= 7.0 else "WCAG AA"
             violations.append(
                 RuleViolation(
                     ruleCode="R-03",
-                    title=f"WCAG-AA-Kontrast unterschritten ({blk.title})",
+                    title=f"{wcag_level}-Kontrast unterschritten ({blk.title})",
                     category="WCAG & Farbe",
                     severity="hard",
                     measured=f"{blk.contrastRatio:.1f}:1",
-                    target=f"≥ {rules.minContrastAa:.1f}:1 (BITV 2.0 / WCAG AA)",
+                    target=f"≥ {rules.minContrastAa:.1f}:1 (BITV 2.0 / {wcag_level})",
                     blockId=blk.id,
                     penalty=16,
                     fixKey="fix_contrast",
@@ -413,12 +414,21 @@ def run_layout_solver(
 
     total_iters = 160
     fixed_kinds = {"header_meta", "imprint_footer", "editorial_title"}
+    primary_pinned_ids: set[str] = set()
+    for pin_kind in ("hero_figure", "editorial_title", "lead_paragraph"):
+        first_match = next((b.id for b in blocks if b.kind == pin_kind), None)
+        if first_match is not None:
+            primary_pinned_ids.add(first_match)
 
     for iteration in range(1, total_iters + 1):
         temp = max(0.35, 18.0 * (0.975**iteration))
         candidate_order = list(current_order)
 
-        movable_indices = [i for i, b in enumerate(candidate_order) if b.kind not in fixed_kinds]
+        movable_indices = [
+            i
+            for i, b in enumerate(candidate_order)
+            if b.kind not in fixed_kinds and b.id not in primary_pinned_ids
+        ]
         if len(movable_indices) >= 2 and next_rand() < 0.65:
             idx_a = movable_indices[int(next_rand() * len(movable_indices))]
             idx_b = movable_indices[int(next_rand() * len(movable_indices))]

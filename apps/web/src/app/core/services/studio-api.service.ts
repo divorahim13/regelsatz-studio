@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   AgentBriefPlanResponse,
+  AuditRunSummary,
   DesignRuleSet,
   DtpBlockDefinition,
   DtpBlockKind,
@@ -31,7 +32,7 @@ export class StudioApiService {
     { kind: 'data_table', label: 'Tabelle', shortTag: 'TAB', defaultColSpan: 12, minHeightMm: 38 },
     { kind: 'metric_row', label: 'Kennzahlen', shortTag: 'KPI', defaultColSpan: 12, minHeightMm: 22 },
     { kind: 'divider_rule', label: 'Trennlinie', shortTag: 'DIV', defaultColSpan: 12, minHeightMm: 8 },
-    { kind: 'info_callout', label: 'IDML / Code', shortTag: 'XML', defaultColSpan: 6, minHeightMm: 32 },
+    { kind: 'idml_slot', label: 'IDML / Code', shortTag: 'XML', defaultColSpan: 12, minHeightMm: 28 },
   ];
 
   private liveBackendReady = false;
@@ -64,18 +65,6 @@ export class StudioApiService {
         targetWhitespaceMaxPct: 34,
       },
       blocks: [
-        {
-          id: 'blk-meta',
-          kind: 'header_meta',
-          title: 'HOCHSCHULVERBAND DACH · SATZRICHTLINIE AUSGABE 01/2027',
-          eyebrow: 'DIN A4 · 3 MM BESCHNITT · ISO 12647-2 DRUCKPROFIL',
-          body: 'Amtliches Gestaltungsmerkblatt für barrierefreie Hochschul- und Behördenpublikationen',
-          preferredColSpan: 12,
-          baseHeightMm: 13,
-          fontPt: 8.5,
-          contrastRatio: 11.4,
-          keepWithNext: true,
-        },
         {
           id: 'blk-fig',
           kind: 'hero_figure',
@@ -112,6 +101,18 @@ export class StudioApiService {
           hasOrphanLine: false,
         },
         {
+          id: 'blk-meta',
+          kind: 'header_meta',
+          title: 'HOCHSCHULVERBAND DACH · SATZRICHTLINIE AUSGABE 01/2027',
+          eyebrow: 'DIN A4 · 3 MM BESCHNITT · ISO 12647-2 DRUCKPROFIL',
+          body: 'Amtliches Gestaltungsmerkblatt für barrierefreie Hochschul- und Behördenpublikationen',
+          preferredColSpan: 12,
+          baseHeightMm: 13,
+          fontPt: 8.5,
+          contrastRatio: 11.4,
+          keepWithNext: true,
+        },
+        {
           id: 'blk-box-a',
           kind: 'info_callout',
           title: 'Pflichtregel R-01 · Raster & Spalten',
@@ -138,6 +139,7 @@ export class StudioApiService {
           kind: 'data_table',
           title: 'Prüfmatrix für maschinelle DTP-Freigaben (Satzspiegel A4)',
           body: 'Grenzwerte für automatische Layout-Pipelines',
+          tableHeaders: ['Prüfkriterium', 'Sollwert', 'Status'],
           tableRows: [
             { col1: 'Satzspiegel & Beschnitt', col2: '178 × 265 mm (+3 mm)', col3: '0,0 mm Überlauf erlaubt' },
             { col1: 'Bildauflösung Druck', col2: 'min. 300 DPI effektiv', col3: 'Vektor / CMYK bevorzugt' },
@@ -202,16 +204,16 @@ export class StudioApiService {
       },
       blocks: [
         {
-          id: 'b2-meta',
-          kind: 'header_meta',
-          title: 'LANDESVERWALTUNG · BÜRGERSERVICE-MERKBLATT NR. 09',
-          eyebrow: 'PRÜFDOKUMENT MIT ABSICHTLICHEN DTP-DEFEKTEN',
-          body: 'Testfall zur Demonstration von Kontrast-, DPI- und Schusterjungen-Korrektur',
+          id: 'b2-fig',
+          kind: 'hero_figure',
+          title: 'Abb. 1 — Prozessschema Elektronische Akte (Rastergrafik 180 DPI — Prüffall!)',
+          eyebrow: 'WARNUNG: UNTER 300 DPI DRUCKGRENZE',
+          body: 'Eingebettete Vorschaugrafik mit zu geringer effektiver Druckauflösung für Offsetdruck.',
           preferredColSpan: 12,
-          baseHeightMm: 13,
+          baseHeightMm: 42,
           fontPt: 9.0,
-          contrastRatio: 11.2,
-          keepWithNext: true,
+          contrastRatio: 9.4,
+          imageDpi: 180,
         },
         {
           id: 'b2-h1',
@@ -226,27 +228,27 @@ export class StudioApiService {
           keepWithNext: true,
         },
         {
-          id: 'b2-fig',
-          kind: 'hero_figure',
-          title: 'Abb. 1 — Prozessschema Elektronische Akte (Rastergrafik 180 DPI — Prüffall!)',
-          eyebrow: 'WARNUNG: UNTER 300 DPI DRUCKGRENZE',
-          body: 'Eingebettete Vorschaugrafik mit zu geringer effektiver Druckauflösung für Offsetdruck.',
-          preferredColSpan: 12,
-          baseHeightMm: 42,
-          fontPt: 9.0,
-          contrastRatio: 9.4,
-          imageDpi: 180, // Intentional DPI violation for Auto-Repair demo!
-        },
-        {
           id: 'b2-lead',
           kind: 'lead_paragraph',
           title: 'Verfahrensablauf & Fristen',
-          body: 'Alle eingehenden Nachweise werden automatisiert klassifiziert, auf Vollständigkeit geprüft und revisionssicher archiviert. Eine einzelne abgetrennte Schlusszeile am Spaltenende gilt im Behördensatz als unzulässiges Hurenkind.',
+          body: 'Alle eingehenden Nachweise werden automatisiert klassifiziert, auf Vollständigkeit geprüft und revisionssicher archiviert. Eine einzelne abgetrennte Schlusszeile am Spaltenende gilt im Behördensatz als unzulässiges Hurenkind und wird von der Regel-Engine sofort gemeldet.',
           preferredColSpan: 12,
           baseHeightMm: 28,
           fontPt: 9.5,
           contrastRatio: 12.4,
-          hasOrphanLine: true, // Intentional orphan/widow violation!
+          hasOrphanLine: true,
+        },
+        {
+          id: 'b2-meta',
+          kind: 'header_meta',
+          title: 'LANDESVERWALTUNG · BÜRGERSERVICE-MERKBLATT NR. 09',
+          eyebrow: 'PRÜFDOKUMENT MIT ABSICHTLICHEN DTP-DEFEKTEN',
+          body: 'Testfall zur Demonstration von Kontrast-, DPI- und Schusterjungen-Korrektur',
+          preferredColSpan: 12,
+          baseHeightMm: 13,
+          fontPt: 9.0,
+          contrastRatio: 11.2,
+          keepWithNext: true,
         },
         {
           id: 'b2-box1',
@@ -275,6 +277,7 @@ export class StudioApiService {
           kind: 'data_table',
           title: 'Fristen- und Gebührenübersicht nach § 14 VerwVerfG',
           body: 'Strukturierte Satz-Tabelle',
+          tableHeaders: ['Antragsart', 'Bearbeitung / Format', 'Gebühr'],
           tableRows: [
             { col1: 'Erstantrag Digital', col2: 'Bearbeitung 5 Werktage', col3: 'Gebührenfrei' },
             { col1: 'Beglaubigter Auszug', col2: 'PDF/A-2b + Druckpost', col3: '12,00 EUR' },
@@ -322,18 +325,6 @@ export class StudioApiService {
       },
       blocks: [
         {
-          id: 'b3-meta',
-          kind: 'header_meta',
-          title: 'VERBAND DEUTSCHER FORSCHUNGSINSTITUTE E.V. · JAHRESBERICHT 2027',
-          eyebrow: 'EXECUTIVE FACTSHEET · BERLIN',
-          body: 'Kennzahlen zu Open-Access-Publikationen und automatisierter Dokumentenproduktion',
-          preferredColSpan: 12,
-          baseHeightMm: 13,
-          fontPt: 8.5,
-          contrastRatio: 11.8,
-          keepWithNext: true,
-        },
-        {
           id: 'b3-fig',
           kind: 'hero_figure',
           title: 'Abb. 1 — Publikationsverbund DACH · Automatisierte Satz-Pipeline 2027',
@@ -366,6 +357,18 @@ export class StudioApiService {
           baseHeightMm: 26,
           fontPt: 9.2,
           contrastRatio: 12.6,
+        },
+        {
+          id: 'b3-meta',
+          kind: 'header_meta',
+          title: 'VERBAND DEUTSCHER FORSCHUNGSINSTITUTE E.V. · JAHRESBERICHT 2027',
+          eyebrow: 'EXECUTIVE FACTSHEET · BERLIN',
+          body: 'Kennzahlen zu Open-Access-Publikationen und automatisierter Dokumentenproduktion',
+          preferredColSpan: 12,
+          baseHeightMm: 13,
+          fontPt: 8.5,
+          contrastRatio: 11.8,
+          keepWithNext: true,
         },
         {
           id: 'b3-kpi',
@@ -421,6 +424,7 @@ export class StudioApiService {
           kind: 'data_table',
           title: 'Produktionszeiten im Vergleich (pro 24-seitigem Bericht)',
           body: 'Empirische Auswertung',
+          tableHeaders: ['Verfahren', 'Zeitaufwand', 'Korrekturschleifen'],
           tableRows: [
             { col1: 'Manueller Satz', col2: '14,5 Arbeitsstunden', col3: '3,2 Korrekturläufe' },
             { col1: 'RegelSatz Heuristik', col2: '4,2 Arbeitsstunden', col3: '0,6 Korrekturläufe' },
@@ -519,14 +523,26 @@ export class StudioApiService {
     ];
 
     const totalIters = 160;
+    const pinnedPrimaryIds = new Set<string>();
+    for (const k of ['hero_figure', 'editorial_title', 'lead_paragraph'] as const) {
+      const first = blocks.find((b) => b.kind === k);
+      if (first) pinnedPrimaryIds.add(first.id);
+    }
+
     for (let iter = 1; iter <= totalIters; iter++) {
       const temp = Math.max(0.35, 18.0 * Math.pow(0.975, iter));
       const candidateOrder = currentOrder.slice();
 
-      // Mutate movable middle blocks (preserve header_meta at top & imprint_footer at bottom)
+      // Mutate movable middle blocks (preserve primary hero/title/lead, header_meta & imprint_footer)
       const movableIndices = candidateOrder
         .map((b, i) => ({ b, i }))
-        .filter((x) => x.b.kind !== 'header_meta' && x.b.kind !== 'imprint_footer' && x.b.kind !== 'editorial_title')
+        .filter(
+          (x) =>
+            x.b.kind !== 'header_meta' &&
+            x.b.kind !== 'imprint_footer' &&
+            x.b.kind !== 'editorial_title' &&
+            !pinnedPrimaryIds.has(x.b.id)
+        )
         .map((x) => x.i);
 
       if (movableIndices.length >= 2 && nextRand() < 0.65) {
@@ -743,13 +759,14 @@ export class StudioApiService {
     for (const f of frames) {
       if (f.block.contrastRatio < rules.minContrastAa) {
         f.violatedRuleCodes.push('R-03');
+        const wcagLabel = rules.minContrastAa >= 7.0 ? 'WCAG AAA' : 'WCAG AA';
         violations.push({
           ruleCode: 'R-03',
-          title: `WCAG-AA-Kontrast unterschritten (${f.block.title})`,
+          title: `${wcagLabel}-Kontrast unterschritten (${f.block.title})`,
           category: 'WCAG & Farbe',
           severity: 'hard',
           measured: `${f.block.contrastRatio.toFixed(1)}:1`,
-          target: `≥ ${rules.minContrastAa.toFixed(1)}:1 (BITV 2.0 / WCAG AA)`,
+          target: `≥ ${rules.minContrastAa.toFixed(1)}:1 (BITV 2.0 / ${wcagLabel})`,
           blockId: f.block.id,
           penalty: 16,
           fixKey: 'fix_contrast',
@@ -913,6 +930,22 @@ export class StudioApiService {
       addedLabels.push('Prüftabelle (12 Sp.)');
     }
 
+    if (lower.includes('zweispalt') || lower.includes('2-spalt') || lower.includes('checkliste') || lower.includes('druckerei')) {
+      insertBeforeFooter({
+        id: 'ki-2col-' + (nextBlocks.length + 1),
+        kind: 'two_col_body',
+        title: 'KI-generierte Druckerei- & Satz-Checkliste (2 Spalten)',
+        eyebrow: 'KI-AGENT · 2-SPALTEN',
+        body: '1. Beschnittzugabe (3–5 mm) und ISO-12647-Farbprofil prüfen. 2. Alle Abbildungen effektiv ≥ 300 DPI einbetten.',
+        secondaryBody: '3. Schriften vollständig einbetten und 4-pt-Grundlinienraster sichern. 4. PDF/UA-Tag-Struktur sowie Lesereihenfolge validieren.',
+        preferredColSpan: 12,
+        baseHeightMm: 32,
+        fontPt: Math.max(9.0, nextRules.minFontPt),
+        contrastRatio: 12.6,
+      });
+      addedLabels.push('2-Spalten-Checkliste (12 Sp.)');
+    }
+
     const ruleNotes: string[] = [];
     if (lower.includes('beschnitt') || lower.includes('5 mm') || lower.includes('5mm')) {
       nextRules.bleedMm = lower.includes('5') ? 5 : 3;
@@ -920,12 +953,26 @@ export class StudioApiService {
     }
     if (lower.includes('aaa') || lower.includes('7:1') || lower.includes('streng')) {
       nextRules.minContrastAa = 7.0;
-      ruleNotes.push('Kontrastziel = 7,0:1 (AAA)');
+      ruleNotes.push('Kontrastziel = 7,0:1 (WCAG AAA)');
     }
     if (lower.includes('kompakt') || lower.includes('14 mm') || nextBlocks.length >= 10) {
       nextRules.marginTopMm = 14;
       nextRules.marginBottomMm = 14;
       ruleNotes.push('Satzränder oben/unten = 14 mm (Kompaktsatz)');
+    }
+    if (addedLabels.length === 0 && ruleNotes.length === 0) {
+      insertBeforeFooter({
+        id: 'ki-custom-' + (nextBlocks.length + 1),
+        kind: 'info_callout',
+        title: 'KI-Satzbaustein · Benutzerauftrag',
+        eyebrow: 'KI-AGENT · AUFTRAG',
+        body: `Umgesetzter Auftrag auf 12-Spalten-Raster: „${prompt.slice(0, 140)}“`,
+        preferredColSpan: 12,
+        baseHeightMm: 28,
+        fontPt: Math.max(9.0, nextRules.minFontPt),
+        contrastRatio: 8.2,
+      });
+      addedLabels.push('Auftrags-Baustein (12 Sp.)');
     }
     if (ruleNotes.length === 0) {
       ruleNotes.push('12-Spalten-Raster & WCAG-AA unverändert validiert');
@@ -993,17 +1040,61 @@ export class StudioApiService {
           fontPt: 9.0,
           contrastRatio: 7.4,
         };
-      case 'idml_slot':
+      case 'idml_slot': {
+        const isCodeBlock = def.shortTag === 'XML';
         return {
           id,
           kind: 'idml_slot',
-          title: 'IDML-Frame · Metadaten-Slot',
-          eyebrow: 'XML-BINDUNG',
-          body: 'Maschinenlesbarer Platzhalterrahmen (<TextFrame Self="slot_custom">) für InDesign-Automatisierung.',
-          preferredColSpan: 6,
-          baseHeightMm: 30,
+          title: isCodeBlock
+            ? `IDML / XML-Codeblock · Rahmen ${index}`
+            : `IDML-Variablenfeld · Datenbindung ${index}`,
+          eyebrow: isCodeBlock ? 'IDML / XML-CODE' : 'VARIABLEN-BINDUNG',
+          body: isCodeBlock
+            ? `<idPkg:Spread><TextFrame Self="xml_blk_${index}" GridColumnSpan="12" BaselineGrid="4pt" /></idPkg:Spread>`
+            : `Maschinenlesbare Variable ({{dokument.code}}, {{stand.datum}}) für InDesign-Server-Automatisierung.`,
+          preferredColSpan: def.defaultColSpan,
+          baseHeightMm: def.minHeightMm,
           fontPt: 9.0,
-          contrastRatio: 8.3,
+          contrastRatio: 8.4,
+        };
+      }
+      case 'editorial_title':
+        return {
+          id,
+          kind: 'editorial_title',
+          title: `Kapitelüberschrift · Abschnitt ${index}`,
+          eyebrow: 'ZWISCHENTITEL (SERIF)',
+          body: 'Hierarchische Zwischenüberschrift auf dem 12-Spalten-Satzspiegel.',
+          preferredColSpan: 12,
+          baseHeightMm: 22,
+          fontPt: 15.0,
+          contrastRatio: 16.4,
+          keepWithNext: true,
+        };
+      case 'lead_paragraph':
+        return {
+          id,
+          kind: 'lead_paragraph',
+          title: `Absatz · Textblock ${index}`,
+          eyebrow: 'FLIESSTEXT',
+          body: 'Neu eingefügter Fließtextabsatz im DIN-A4-Satzspiegel. Durch die strikte Kopplung an das 12-Spalten-Raster und 4-pt-Grundlinien bleiben Zeilenlänge, Kontrast und Lesbarkeit maschinell prüfbar.',
+          preferredColSpan: 12,
+          baseHeightMm: 24,
+          fontPt: 9.5,
+          contrastRatio: 12.6,
+        };
+      case 'hero_figure':
+        return {
+          id,
+          kind: 'hero_figure',
+          title: `Abb. ${index} — Druckvorlage & 12-Spalten-Satzspiegel (300 DPI)`,
+          eyebrow: 'ABBILDUNG · 300 DPI',
+          body: 'Eingebettete Abbildungs- und Prüftafel im ISO-12647-Druckprofil.',
+          preferredColSpan: 12,
+          baseHeightMm: 42,
+          fontPt: 9.0,
+          contrastRatio: 10.2,
+          imageDpi: 320,
         };
       case 'two_col_body':
         return {
@@ -1025,6 +1116,7 @@ export class StudioApiService {
           title: `Prüf- und Kennwerttabelle · ${index}`,
           eyebrow: 'TABELLE',
           body: 'Maschinell geprüfte Druck- und Barrierefreiheitswerte',
+          tableHeaders: ['Prüfkriterium', 'Sollwert', 'Status'],
           tableRows: [
             { col1: 'Satzraster & Steg', col2: '12 Spalten / 4 mm', col3: 'Geprüft' },
             { col1: 'Kontrast & Schrift', col2: '≥ 4,5:1 / ≥ 8,5 pt', col3: 'BITV 2.0' },
@@ -1224,6 +1316,21 @@ export class StudioApiService {
       return Array.isArray(rows) && rows.length > 0 ? rows : null;
     } catch {
       return null;
+    }
+  }
+
+  async fetchAuditRuns(limit = 8): Promise<AuditRunSummary[]> {
+    if (!this.liveBackendReady || !this.activeAccessToken) return [];
+    try {
+      const res = await fetch(`/api/v1/audit/runs?limit=${limit}`, {
+        headers: { Authorization: `Bearer ${this.activeAccessToken}` },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as { solverRuns?: AuditRunSummary[] };
+      return Array.isArray(data.solverRuns) ? data.solverRuns : [];
+    } catch {
+      return [];
     }
   }
 
