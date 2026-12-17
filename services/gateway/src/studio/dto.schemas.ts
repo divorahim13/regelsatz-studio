@@ -89,5 +89,5 @@ export const exportDtoSchema = z.object({
   documentTitle: z.string().min(1).max(300),
   documentCode: z.string().min(1).max(80),
   rules: designRuleSetSchema,
-  result: z.record(z.unknown()),
+  result: z.record(z.string(), z.unknown()),
 });
