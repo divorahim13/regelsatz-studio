@@ -1315,7 +1315,12 @@
                   </div>
                 }
 
-                <svg class="conv-chart" viewBox="0 0 260 68" aria-label="Konvergenzkurve">
+                <svg class="conv-chart" viewBox="0 0 260 76" aria-label="Konvergenzkurve">
+                  <rect x="0" y="0" width="260" height="20" fill="#f1f5f9" />
+                  <line x1="0" y1="20" x2="260" y2="20" stroke="#e2e8f0" stroke-width="1" />
+                  <text x="10" y="13.5" fill="#475569" font-size="9" font-weight="600" font-family="monospace">
+                    {{ solverResult().iterations === 1 ? 'Baseline (1 Iter.) · ' + solverResult().score + ' Pkt.' : solverResult().iterations + ' Iter. · Bestwert ' + solverResult().score + '/100' }}
+                  </text>
                   <line x1="8" [attr.y1]="baselineChartY()" x2="252" [attr.y2]="baselineChartY()" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
                   <polyline
                     fill="none"
@@ -1325,9 +1330,6 @@
                     stroke-linejoin="round"
                     [attr.points]="trajectorySvgPoints()"
                   />
-                  <text x="10" y="13" fill="#4a5160" font-size="9" font-family="monospace">
-                    {{ solverResult().iterations === 1 ? 'Baseline (1 Iter.) · ' + solverResult().score + ' Pkt.' : solverResult().iterations + ' Iter. · Bestwert ' + solverResult().score + '/100' }}
-                  </text>
                 </svg>
               </div>
 

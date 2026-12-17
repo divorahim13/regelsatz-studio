@@ -17,6 +17,7 @@ services/gateway/coverage/
 # Local isolated PostgreSQL data & env secrets
 .local-pg/
 .pgdata/
+visual-tests/section-audit/
 .env
 **/.env
 *.log

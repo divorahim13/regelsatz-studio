@@ -569,6 +569,7 @@ export class AppComponent implements OnInit {
       this.activeRailSection.set('editor');
     }
     this.commandModalOpen.set(false);
+    this.scrollCanvasToTop();
     void this.syncSolverWithBackend();
   }
 
@@ -611,6 +612,7 @@ export class AppComponent implements OnInit {
     this.italicActive.set(false);
     this.underlineActive.set(false);
     this.listMode.set('none');
+    this.scrollCanvasToTop();
     void this.syncSolverWithBackend();
   }
 
@@ -675,6 +677,7 @@ export class AppComponent implements OnInit {
     this.blocks.set(current);
     this.selectedBlockId.set(created.id);
     this.commandModalOpen.set(false);
+    this.scrollCanvasToTop();
     void this.syncSolverWithBackend();
   }
 
@@ -769,7 +772,15 @@ export class AppComponent implements OnInit {
         this.blocks.update((list) =>
           list.map((b) =>
             b.id === violation.blockId || b.contrastRatio < this.rules().minContrastAa
-              ? { ...b, contrastRatio: 7.2 }
+              ? {
+                  ...b,
+                  contrastRatio: 7.2,
+                  title: b.title.replace('(3,4:1)', '(7,2:1 · korrigiert)'),
+                  body: b.body.replace(
+                    'unterschreitet im Rohentwurf den Mindestkontrast von 4,5:1 und kann per KI-Auto-Repair korrigiert werden.',
+                    'erfüllt nach KI-Auto-Repair ein Kontrastverhältnis von 7,2:1 (BITV 2.0 / WCAG AAA).'
+                  ),
+                }
               : b
           )
         );
@@ -988,9 +999,18 @@ export class AppComponent implements OnInit {
     this.redoStack.set([]);
   }
 
+  private scrollCanvasToTop(): void {
+    if (typeof document === 'undefined') return;
+    const pasteboard = document.querySelector('.pasteboard-area');
+    if (pasteboard) {
+      pasteboard.scrollTop = 0;
+    }
+  }
+
   private scoreToChartY(score: number): number {
+    // Dedicated chart plot band y: 26..68 so the polyline NEVER collides with the top legend text (y: 13)
     const clamped = Math.max(20, Math.min(100, score));
-    return Number((62 - ((clamped - 20) / 80) * 50).toFixed(1));
+    return Number((68 - ((clamped - 20) / 80) * 42).toFixed(1));
   }
 
   private cloneBlocks(src: DtpContentBlock[]): DtpContentBlock[] {
