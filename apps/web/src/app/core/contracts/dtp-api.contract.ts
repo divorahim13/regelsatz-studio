@@ -7,9 +7,11 @@
 
 export type SolverAlgorithmId = 'naive_greedy' | 'beam_search' | 'simulated_annealing';
 
-export type InspectorTabId = 'blocks' | 'rules' | 'export';
+export type InspectorTabId = 'options' | 'config';
 
-export type MobileWorkspacePane = 'canvas' | 'blocks' | 'rules' | 'export';
+export type ConfigSectionId = 'solver' | 'ki' | 'export';
+
+export type MobileWorkspacePane = 'canvas' | 'options' | 'config';
 
 export type DtpBlockKind =
   | 'header_meta'

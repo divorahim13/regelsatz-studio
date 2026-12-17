@@ -25,6 +25,8 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -107,134 +109,109 @@ try {
     return stable;
   };
 
-  // 1. Desktop 1440x900 Reference & Shared Visual State Measurements
+  // 1. Desktop 1440x900 1:1 Reference Anatomy Check
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   const stableDesktop1 = await stableScreenshot('desktop-1440-blocks.png');
 
   auditReport.measurementsCheck = await page.evaluate(() => {
-    const rail = document.querySelector('.tool-rail');
-    const orangeBtns = document.querySelectorAll('.rail-icon-active-orange');
-    const t1 = document.querySelector('.topbar-tier1');
-    const t2 = document.querySelector('.topbar-tier2');
-    const t3 = document.querySelector('.topbar-tier3');
-    const cta = document.querySelector('.primary-cta-btn');
-    const sheet = document.querySelector('.a4-sheet-outer');
-    const insp = document.querySelector('.inspector-panel');
-    const grid3 = document.querySelector('.wireframe-grid-3');
+    const rail = document.querySelector('.left-rail');
+    const railCells = document.querySelectorAll('.rail-cell');
+    const orangeCircle = document.querySelectorAll('.rail-orange-circle');
+    const t1 = document.querySelector('.tier1-bar');
+    const t2 = document.querySelector('.tier2-docbar');
+    const t3 = document.querySelector('.tier3-ribbon');
+    const rp = document.querySelector('.right-editor-panel');
+    const paper = document.querySelector('.doc-paper');
+    const tiles = document.querySelectorAll('.tile-item');
+    const tabs = document.querySelectorAll('.rp-tab');
+    const dragCard = document.querySelector('.floating-drag-card');
+    const pasteboard = document.querySelector('.pasteboard-area');
 
-    const sheetRect = sheet.getBoundingClientRect();
-    const ctaStyle = getComputedStyle(cta);
-    const gridCols = getComputedStyle(grid3).gridTemplateColumns.split(' ').length;
-
-    // Check zero pairwise frame overlap inside A4 sheet
-    const frameRects = Array.from(document.querySelectorAll('.dtp-frame')).map((el) => {
-      const r = el.getBoundingClientRect();
-      return { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
-    });
-    let overlapPairs = 0;
-    for (let i = 0; i < frameRects.length; i++) {
-      for (let j = i + 1; j < frameRects.length; j++) {
-        const a = frameRects[i];
-        const b = frameRects[j];
-        const ix = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
-        const iy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
-        if (ix > 2 && iy > 2) overlapPairs++;
-      }
-    }
+    const t3Rect = t3.getBoundingClientRect();
+    const rpRect = rp.getBoundingClientRect();
+    const paperRect = paper.getBoundingClientRect();
 
     return {
-      stableDesktop1: true,
       railWidthPx: Math.round(rail.getBoundingClientRect().width),
-      orangeActiveCount: orangeBtns.length,
+      railTopBorderedCells: railCells.length,
+      orangeCircleCount: orangeCircle.length,
+      orangeCircleRadius: getComputedStyle(orangeCircle[0]).borderRadius,
       tier1HeightPx: Math.round(t1.getBoundingClientRect().height),
       tier2HeightPx: Math.round(t2.getBoundingClientRect().height),
-      tier3HeightPx: Math.round(t3.getBoundingClientRect().height),
-      ctaBg: ctaStyle.backgroundColor,
-      ctaRadius: ctaStyle.borderRadius,
-      a4AspectRatio: Number((sheetRect.width / sheetRect.height).toFixed(4)),
-      inspectorWidthPx: Math.round(insp.getBoundingClientRect().width),
-      blockPickerCols: gridCols,
-      frameCount: frameRects.length,
-      frameOverlapPairs: overlapPairs,
+      tier3HeightPx: Math.round(t3Rect.height),
+      rightPanelWidthPx: Math.round(rpRect.width),
+      tJunctionAligned: Math.abs(t3Rect.top - rpRect.top) <= 1,
+      paperFlushUnderTier3: Math.abs(paperRect.top - t3Rect.bottom) <= 1,
+      pasteboardBgImage: getComputedStyle(pasteboard).backgroundImage,
+      tabsCount: tabs.length,
+      tilesCount: tiles.length,
+      floatingDragCardPresent: Boolean(dragCard),
     };
   });
   auditReport.measurementsCheck.screenshotStable = stableDesktop1;
 
-  // Axe on Tab 1 (1440x900)
   const axeTab1 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  auditReport.axeWcag22AA.push({ state: '1440-tab-blocks', violations: axeTab1.violations.length, details: axeTab1.violations.map((v) => v.id) });
+  auditReport.axeWcag22AA.push({ state: '1440-tab-options', violations: axeTab1.violations.length, details: axeTab1.violations.map((v) => v.id) });
 
-  // 2. Interactive Flow A: KI-Agenten-Pipeline Synthesis
-  const beforeBlocks = auditReport.measurementsCheck.frameCount;
-  await page.getByRole('button', { name: 'KI-Satzplan synthetisieren & lösen' }).click();
+  // 2. Interactive Flow A: Floating Drag Card '+' Insert & Undo
+  const suppBefore = await page.locator('.supp-block').count();
+  await page.locator('.floating-drag-card').click();
   await page.waitForTimeout(80);
-  const afterBlocks = await page.locator('.dtp-frame').count();
-  const traceSteps = await page.locator('.trace-step').count();
-  auditReport.interactions.kiAgentSynthesis = { beforeBlocks, afterBlocks, traceSteps, passed: afterBlocks > beforeBlocks && traceSteps === 3 };
+  const suppAfter = await page.locator('.supp-block').count();
+  auditReport.interactions.floatingDropInsert = { suppBefore, suppAfter, passed: suppAfter === suppBefore + 1 };
 
-  // 3. Interactive Flow B: Switch to Tab 2 (Regeln & Löser) + Compare Naive Greedy vs Simulated Annealing
-  await page.getByRole('tab', { name: /Regeln & Löser/ }).click();
+  // 3. Interactive Flow B: Tab 2 'Konfigurationen' -> Solver Comparison
+  await page.getByRole('tab', { name: /Konfigurationen/ }).click();
   await page.waitForTimeout(60);
-  await page.getByRole('button', { name: 'Naive Greedy' }).click();
+  await page.getByRole('button', { name: 'Naive Greedy', exact: true }).click();
   await page.waitForTimeout(80);
-  const greedyScoreText = await page.locator('.gauge-readout strong').textContent();
-  await page.getByRole('button', { name: 'Simulated Annealing' }).click();
+  const greedyScore = Number(await page.locator('.gauge-num strong').textContent());
+  await page.getByRole('button', { name: 'Annealing', exact: true }).click();
   await page.waitForTimeout(80);
-  const saScoreText = await page.locator('.gauge-readout strong').textContent();
+  const saScore = Number(await page.locator('.gauge-num strong').textContent());
   await stableScreenshot('desktop-1440-rules-gauge.png');
   auditReport.interactions.solverComparison = {
-    naiveGreedyScore: Number(greedyScoreText),
-    simulatedAnnealingScore: Number(saScoreText),
-    improvement: Number(saScoreText) - Number(greedyScoreText),
-    passed: Number(saScoreText) > Number(greedyScoreText),
+    naiveGreedyScore: greedyScore,
+    simulatedAnnealingScore: saScore,
+    improvement: saScore - greedyScore,
+    passed: saScore > greedyScore,
   };
 
   const axeTab2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  auditReport.axeWcag22AA.push({ state: '1440-tab-rules', violations: axeTab2.violations.length, details: axeTab2.violations.map((v) => v.id) });
+  auditReport.axeWcag22AA.push({ state: '1440-tab-config-solver', violations: axeTab2.violations.length, details: axeTab2.violations.map((v) => v.id) });
 
-  // 4. Interactive Flow C: Stress Scenario (Behörde) -> Auto-Repair all violations
-  await page.locator('#scenario-select').selectOption('behoerde-merkblatt-audit');
+  // 4. Interactive Flow C: KI-Agenten-Pipeline Synthesis
+  await page.getByRole('button', { name: 'KI-Pipeline' }).click();
+  await page.waitForTimeout(60);
+  await page.getByRole('button', { name: 'KI-Satzplan synthetisieren' }).click();
   await page.waitForTimeout(80);
-  const initialHardViolations = await page.locator('.repair-btn').count();
-  for (let step = 0; step < 8; step++) {
-    const cnt = await page.locator('.repair-btn').count();
-    if (cnt === 0) break;
-    await page.locator('.repair-btn').first().evaluate((btn) => btn.click());
-    await page.waitForTimeout(60);
-  }
-  const remainingViolations = await page.locator('.violation-item').count();
-  const repairedScore = Number(await page.locator('.gauge-readout strong').textContent());
-  auditReport.interactions.autoRepairFlow = {
-    initialRepairableCount: initialHardViolations,
-    remainingViolations,
-    repairedScore,
-    passed: initialHardViolations >= 3 && remainingViolations === 0 && repairedScore >= 94,
-  };
+  const traceCount = await page.locator('.trace-item').count();
+  auditReport.interactions.kiPipeline = { traceCount, passed: traceCount === 3 };
 
-  // 5. Interactive Flow D: Tab 3 (IDML & OIDC)
-  await page.locator('#scenario-select').selectOption('uni-leipzig-ki');
+  // 5. Interactive Flow D: IDML-XML, Canonical JSON & OIDC PKCE
+  await page.getByRole('button', { name: 'IDML & OIDC' }).click();
   await page.waitForTimeout(60);
-  await page.getByRole('tab', { name: /IDML & OIDC/ }).click();
-  await page.waitForTimeout(60);
-  const idmlText = await page.locator('.code-preview').textContent();
+  const idmlOut = await page.locator('.export-code').textContent();
   await page.getByRole('button', { name: 'Canonical DTP-JSON' }).click();
   await page.waitForTimeout(60);
-  const jsonText = await page.locator('.code-preview').textContent();
+  const jsonOut = await page.locator('.export-code').textContent();
   await page.getByRole('button', { name: 'InDesign IDML-XML' }).click();
-  await page.waitForTimeout(60);
-  await page.getByRole('button', { name: 'Rolle: Prüfer' }).click();
-  await page.waitForTimeout(100);
-  const oidcChipText = await page.locator('.oidc-chip').textContent();
+  await page.getByRole('button', { name: 'Prüfer' }).click();
+  await page.waitForTimeout(80);
   await stableScreenshot('desktop-1440-idml-oidc.png');
   auditReport.interactions.exportAndOidc = {
-    idmlValidHeader: idmlText.includes('<idPkg:Spread') && idmlText.includes('GeometricBounds'),
-    jsonValidSchema: jsonText.includes('dtp-layout-ast-v1.json'),
-    oidcRoleSwitched: oidcChipText.includes('publikations_pruefer'),
+    idmlValid: idmlOut.includes('<idPkg:Spread'),
+    jsonValid: jsonOut.includes('dtp-layout-ast-v1.json'),
+    passed: idmlOut.includes('<idPkg:Spread') && jsonOut.includes('dtp-layout-ast-v1.json'),
   };
 
   const axeTab3 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  auditReport.axeWcag22AA.push({ state: '1440-tab-export', violations: axeTab3.violations.length, details: axeTab3.violations.map((v) => v.id) });
+  auditReport.axeWcag22AA.push({ state: '1440-tab-config-export', violations: axeTab3.violations.length, details: axeTab3.violations.map((v) => v.id) });
+
+  // Reset to clean Tab 1 default view before responsive sweep
+  await page.locator('.doc-close-btn').click();
+  await page.waitForTimeout(60);
 
   // 6. Multi-Viewport & Exact Breakpoint Sweep (1440, 1180, 1179, 861, 859, 390)
   for (const [w, h] of [
@@ -248,29 +225,25 @@ try {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(80);
     const vpMetrics = await page.evaluate(() => {
-      const bodyCols = getComputedStyle(document.querySelector('.studio-body')).gridTemplateColumns.split(' ').length;
-      const railVisible = getComputedStyle(document.querySelector('.tool-rail')).display !== 'none';
-      const mobBarVisible = getComputedStyle(document.querySelector('.mobile-pane-bar')).display !== 'none';
+      const splitCols = getComputedStyle(document.querySelector('.editor-split')).gridTemplateColumns.split(' ').length;
+      const railVisible = getComputedStyle(document.querySelector('.left-rail')).display !== 'none';
       const overflow = document.documentElement.scrollWidth > window.innerWidth;
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
         overflow,
-        studioBodyCols: bodyCols,
+        splitCols,
         railVisible,
-        mobBarVisible,
       };
     });
     auditReport.viewports.push({ viewport: `${w}x${h}`, ...vpMetrics });
     if (w === 859) {
-      await page.getByRole('button', { name: 'A4-Bogen' }).click();
       await stableScreenshot('tablet-859-singlecol.png');
     }
     if (w === 390) {
-      await page.getByRole('button', { name: 'A4-Bogen' }).click();
       await stableScreenshot('mobile-390-canvas.png');
-      const axeMobile = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-      auditReport.axeWcag22AA.push({ state: '390-mobile-canvas', violations: axeMobile.violations.length, details: axeMobile.violations.map((v) => v.id) });
+      const axeMob = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      auditReport.axeWcag22AA.push({ state: '390-mobile-canvas', violations: axeMob.violations.length, details: axeMob.violations.map((v) => v.id) });
     }
   }
 
@@ -290,18 +263,30 @@ try {
     viewports: auditReport.viewports,
     axe: auditReport.axeWcag22AA,
     slop: auditReport.designlangSlop?.generic,
-    verifyUiPass: auditReport.designlangVerifyUi?.pass ?? auditReport.designlangVerifyUi?.score ?? auditReport.designlangVerifyUi,
+    verifyUiPass: auditReport.designlangVerifyUi?.pass ?? auditReport.designlangVerifyUi,
   }, null, 2));
 
-  // Hard assertions
-  assert.equal(auditReport.externalRequests.length, 0, 'Must make 0 external CDN requests');
-  assert.equal(auditReport.consoleErrors.length, 0, 'Must have 0 console errors');
-  assert.equal(auditReport.measurementsCheck.railWidthPx, 52, 'Left rail must be 52px');
-  assert.equal(auditReport.measurementsCheck.orangeActiveCount, 1, 'Exactly 1 active orange rail button');
-  assert.equal(auditReport.measurementsCheck.blockPickerCols, 3, 'Block picker must be 3 columns');
-  assert.equal(auditReport.measurementsCheck.frameOverlapPairs, 0, '0 overlapping DTP frames');
+  assert.equal(auditReport.externalRequests.length, 0);
+  assert.equal(auditReport.consoleErrors.length, 0);
+  assert.equal(auditReport.measurementsCheck.railWidthPx, 64);
+  assert.equal(auditReport.measurementsCheck.railTopBorderedCells, 5);
+  assert.equal(auditReport.measurementsCheck.orangeCircleCount, 1);
+  assert.equal(auditReport.measurementsCheck.orangeCircleRadius, '50%');
+  assert.equal(auditReport.measurementsCheck.tJunctionAligned, true);
+  assert.equal(auditReport.measurementsCheck.paperFlushUnderTier3, true);
+  assert.equal(auditReport.measurementsCheck.tabsCount, 2);
+  assert.equal(auditReport.measurementsCheck.tilesCount, 11);
+  assert.equal(auditReport.interactions.floatingDropInsert.passed, true);
+  assert.equal(auditReport.interactions.solverComparison.passed, true);
+  assert.equal(auditReport.interactions.kiPipeline.passed, true);
+  assert.equal(auditReport.interactions.exportAndOidc.passed, true);
+  for (const a of auditReport.axeWcag22AA) {
+    assert.equal(a.violations, 0, `Axe violation in ${a.state}: ${JSON.stringify(a.details)}`);
+  }
+  assert.equal(auditReport.designlangSlop?.generic?.score, 0);
+  assert.equal(auditReport.designlangVerifyUi?.pass, true);
   for (const vp of auditReport.viewports) {
-    assert.equal(vp.overflow, false, `No horizontal overflow at ${vp.viewport}`);
+    assert.equal(vp.overflow, false);
   }
 } finally {
   await browser.close();

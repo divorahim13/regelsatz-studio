@@ -1,22 +1,23 @@
 {
-  "timestamp": "2026-12-17T18:16:16.218Z",
+  "timestamp": "2026-12-17T18:47:42.365Z",
   "browser": "160.0.8195.19",
   "externalRequests": [],
   "consoleErrors": [],
   "measurementsCheck": {
-    "stableDesktop1": true,
-    "railWidthPx": 52,
-    "orangeActiveCount": 1,
-    "tier1HeightPx": 44,
-    "tier2HeightPx": 46,
-    "tier3HeightPx": 40,
-    "ctaBg": "rgb(29, 91, 214)",
-    "ctaRadius": "6px",
-    "a4AspectRatio": 0.7071,
-    "inspectorWidthPx": 352,
-    "blockPickerCols": 3,
-    "frameCount": 9,
-    "frameOverlapPairs": 0,
+    "railWidthPx": 64,
+    "railTopBorderedCells": 5,
+    "orangeCircleCount": 1,
+    "orangeCircleRadius": "50%",
+    "tier1HeightPx": 56,
+    "tier2HeightPx": 54,
+    "tier3HeightPx": 52,
+    "rightPanelWidthPx": 336,
+    "tJunctionAligned": true,
+    "paperFlushUnderTier3": true,
+    "pasteboardBgImage": "none",
+    "tabsCount": 2,
+    "tilesCount": 11,
+    "floatingDragCardPresent": true,
     "screenshotStable": true
   },
   "viewports": [
@@ -25,61 +26,54 @@
       "scrollWidth": 1440,
       "innerWidth": 1440,
       "overflow": false,
-      "studioBodyCols": 2,
-      "railVisible": true,
-      "mobBarVisible": false
+      "splitCols": 2,
+      "railVisible": true
     },
     {
       "viewport": "1180x900",
       "scrollWidth": 1180,
       "innerWidth": 1180,
       "overflow": false,
-      "studioBodyCols": 2,
-      "railVisible": true,
-      "mobBarVisible": false
+      "splitCols": 2,
+      "railVisible": true
     },
     {
       "viewport": "1179x900",
       "scrollWidth": 1179,
       "innerWidth": 1179,
       "overflow": false,
-      "studioBodyCols": 2,
-      "railVisible": true,
-      "mobBarVisible": false
+      "splitCols": 2,
+      "railVisible": true
     },
     {
       "viewport": "861x1180",
       "scrollWidth": 861,
       "innerWidth": 861,
       "overflow": false,
-      "studioBodyCols": 2,
-      "railVisible": true,
-      "mobBarVisible": false
+      "splitCols": 2,
+      "railVisible": true
     },
     {
       "viewport": "859x1180",
       "scrollWidth": 859,
       "innerWidth": 859,
       "overflow": false,
-      "studioBodyCols": 1,
-      "railVisible": false,
-      "mobBarVisible": true
+      "splitCols": 1,
+      "railVisible": false
     },
     {
       "viewport": "390x844",
       "scrollWidth": 390,
       "innerWidth": 390,
       "overflow": false,
-      "studioBodyCols": 1,
-      "railVisible": false,
-      "mobBarVisible": true
+      "splitCols": 1,
+      "railVisible": false
     }
   ],
   "interactions": {
-    "kiAgentSynthesis": {
-      "beforeBlocks": 9,
-      "afterBlocks": 11,
-      "traceSteps": 3,
+    "floatingDropInsert": {
+      "suppBefore": 6,
+      "suppAfter": 7,
       "passed": true
     },
     "solverComparison": {
@@ -88,31 +82,29 @@
       "improvement": 39,
       "passed": true
     },
-    "autoRepairFlow": {
-      "initialRepairableCount": 4,
-      "remainingViolations": 0,
-      "repairedScore": 98,
+    "kiPipeline": {
+      "traceCount": 3,
       "passed": true
     },
     "exportAndOidc": {
-      "idmlValidHeader": true,
-      "jsonValidSchema": true,
-      "oidcRoleSwitched": true
+      "idmlValid": true,
+      "jsonValid": true,
+      "passed": true
     }
   },
   "axeWcag22AA": [
     {
-      "state": "1440-tab-blocks",
+      "state": "1440-tab-options",
       "violations": 0,
       "details": []
     },
     {
-      "state": "1440-tab-rules",
+      "state": "1440-tab-config-solver",
       "violations": 0,
       "details": []
     },
     {
-      "state": "1440-tab-export",
+      "state": "1440-tab-config-export",
       "violations": 0,
       "details": []
     },
@@ -124,7 +116,7 @@
   ],
   "designlangSlop": {
     "url": "http://127.0.0.1:4210",
-    "readAt": "2026-12-17T18:16:23.066Z",
+    "readAt": "2026-12-17T18:47:48.831Z",
     "generic": {
       "score": 0,
       "band": "distinct",
@@ -141,7 +133,7 @@
     "issues": [
       {
         "token": "radius",
-        "where": "element",
+        "where": "avatar",
         "viewport": 390,
         "viewports": [
           390,
@@ -150,7 +142,7 @@
         ],
         "scheme": "light",
         "state": "default",
-        "expected": "8px",
+        "expected": "10px",
         "actual": "50px",
         "severity": "warn"
       }

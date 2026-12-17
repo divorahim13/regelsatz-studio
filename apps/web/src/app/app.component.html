@@ -1,957 +1,1243 @@
-<div class="studio-shell">
-  <!-- LEFT 52PX TOOL RAIL (Willy Leal reference: single burnt-orange active square exception) -->
-  <aside class="tool-rail no-print" aria-label="Studio-Werkzeugleiste">
-    <div class="rail-top">
-      <button
-        type="button"
-        class="rail-icon-btn"
-        title="Szenario- &amp; Befehlsauswahl (Strg+K)"
-        aria-label="Szenario- und Befehlsauswahl öffnen"
-        (click)="commandModalOpen.set(true)"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-      </button>
+<div class="app-shell">
+  <!-- ==================== LEFT 64PX PURE-WHITE ICON RAIL (1:1 Slide 1 & Slide 2) ==================== -->
+  <aside class="left-rail no-print" aria-label="Hauptnavigation">
+    <div class="rail-upper">
+      <!-- Top 5 architectural bordered cells (exact match to slide2_closeup.png) -->
+      <div class="rail-cell rail-cell-t1">
+        <button
+          type="button"
+          class="rail-btn"
+          title="Menü &amp; Vorlagen (Strg+K)"
+          aria-label="Schnellmenü und Vorlagen öffnen"
+          (click)="commandModalOpen.set(true)"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
 
-      <!-- INTENTIONAL FOCAL EXCEPTION: single burnt-orange active DTP Studio square (#ea580c) -->
-      <button
-        type="button"
-        class="rail-icon-btn rail-icon-active-orange"
-        title="DTP-Satzspiegel &amp; A4-Dokumenteditor (Aktiv)"
-        aria-label="DTP-Satzspiegel und A4-Dokumenteditor"
-        (click)="mobilePane.set('canvas')"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="4" y="3" width="12" height="14" rx="1.8" stroke="currentColor" stroke-width="1.6" />
-          <path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-      </button>
+      <div class="rail-cell rail-cell-t2">
+        <button
+          type="button"
+          class="rail-btn"
+          title="Heuristik-Score &amp; Übersicht"
+          aria-label="Heuristik-Score und Löser öffnen"
+          (click)="activeTab.set('config'); configSection.set('solver'); mobilePane.set('config')"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.2 13.5a6.2 6.2 0 1 1 11.6 0" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+            <path d="m10 10.5 2.6-2.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+            <circle cx="10" cy="11" r="1.2" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
 
-      <button
-        type="button"
-        class="rail-icon-btn"
-        [class.rail-icon-selected]="activeTab() === 'blocks'"
-        title="DTP-Bausteine &amp; KI-Agenten-Pipeline"
-        aria-label="Tab Bausteine und KI-Agenten-Pipeline öffnen"
-        (click)="activeTab.set('blocks'); mobilePane.set('blocks')"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5" />
-          <rect x="11" y="3.5" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5" />
-          <rect x="3.5" y="11" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5" />
-          <path d="M13.75 11v5.5M11 13.75h5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-      </button>
+      <!-- CELL #3: ACTIVE SOLID ORANGE CIRCLE (#f0640a) WITH WHITE COIN/SEAL GLYPH (collinear with Tier 3) -->
+      <div class="rail-cell rail-cell-t3">
+        <button
+          type="button"
+          class="rail-orange-circle"
+          title="Dokument-Builder &amp; DTP-Satzspiegel (Aktiv)"
+          aria-label="Dokument-Builder Arbeitsfläche aktiv"
+          (click)="activeTab.set('options'); mobilePane.set('canvas')"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.3" stroke="#ffffff" stroke-width="1.6" />
+            <path
+              d="M11.6 7.8c-.3-.5-.9-.8-1.6-.8-1 0-1.7.5-1.7 1.3 0 .8.6 1.1 1.7 1.4 1.1.3 1.8.7 1.8 1.6 0 .9-.8 1.5-1.9 1.5-.9 0-1.6-.3-1.9-.9M10 5.9v1.1m0 5.8v1.1"
+              stroke="#ffffff"
+              stroke-width="1.45"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
 
-      <button
-        type="button"
-        class="rail-icon-btn"
-        [class.rail-icon-selected]="activeTab() === 'rules'"
-        title="Design-Regeln &amp; Heuristischer Löser"
-        aria-label="Tab Design-Regeln und Heuristischer Löser öffnen"
-        (click)="activeTab.set('rules'); mobilePane.set('rules')"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4 15.5 8.2 10l3.3 2.8L16 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="8.2" cy="10" r="1.4" fill="currentColor" />
-          <circle cx="16" cy="5.5" r="1.4" fill="currentColor" />
-        </svg>
-      </button>
+      <div class="rail-cell rail-cell-t3">
+        <button
+          type="button"
+          class="rail-btn"
+          title="Hochschulen, Behörden &amp; Verbände wechseln"
+          aria-label="Institutionelle Vorlage wechseln"
+          (click)="cycleScenario()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 16.5V5.2a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11.3M11.5 8.5h3a1 1 0 0 1 1 1v7M3.5 16.5h13" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
+            <path d="M6.8 7h2.4M6.8 9.8h2.4M6.8 12.6h2.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
 
-      <button
-        type="button"
-        class="rail-icon-btn"
-        [class.rail-icon-selected]="activeTab() === 'export'"
-        title="Maschineller IDML-/JSON-Export &amp; OIDC"
-        aria-label="Tab IDML-Export und OAuth2 OIDC öffnen"
-        (click)="activeTab.set('export'); mobilePane.set('export')"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M7 6.5 3.5 10 7 13.5M13 6.5 16.5 10 13 13.5M11 4.5l-2 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
+      <div class="rail-cell rail-cell-t3">
+        <button
+          type="button"
+          class="rail-btn"
+          title="12-Spalten-Satzraster ein-/ausblenden"
+          aria-label="12-Spalten-Satzraster umschalten"
+          [attr.aria-pressed]="showDtpGuides()"
+          (click)="showDtpGuides.set(!showDtpGuides())"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.8 15h10.4v1.5H4.8V15Zm.4-8.2 4.5 6.4H5.2V6.8Zm5.3 0 4.5 6.4h-4.5V6.8Z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
 
-      <button
-        type="button"
-        class="rail-icon-btn"
-        [attr.aria-pressed]="showGrid12()"
-        title="12-Spalten-Satzraster ein-/ausblenden"
-        aria-label="12-Spalten-Satzraster umschalten"
-        (click)="showGrid12.set(!showGrid12())"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="3.5" y="4" width="13" height="12" rx="1.2" stroke="currentColor" stroke-width="1.5" />
-          <path d="M7.8 4v12M12.2 4v12" stroke="currentColor" stroke-width="1.3" />
-        </svg>
-      </button>
+      <!-- Lower 5 un-bordered icons (exact spacing from slide1_full_2400.png) -->
+      <div class="rail-free-list">
+        <button
+          type="button"
+          class="rail-btn"
+          title="Regel-Prüfung &amp; BITV-Check"
+          aria-label="Regel-Prüfung anzeigen"
+          (click)="activeTab.set('config'); configSection.set('solver')"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.55" />
+            <path d="m7.5 10.2 1.7 1.7 3.4-3.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          title="Publikations-Zeitplan &amp; Versionen"
+          aria-label="Vorlagenauswahl öffnen"
+          (click)="commandModalOpen.set(true)"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="4" y="5" width="12" height="11" rx="1.8" stroke="currentColor" stroke-width="1.55" />
+            <path d="M7 3.6v2.4M13 3.6v2.4M4 8.3h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          title="KI-Agenten-Pipeline öffnen"
+          aria-label="KI-Agenten-Pipeline öffnen"
+          (click)="openKiSection()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5.2 4.8h2.1l1 2.5-1.3 1.1a7.6 7.6 0 0 0 4.5 4.5l1.1-1.3 2.5 1v2.1a1.2 1.2 0 0 1-1.2 1.2C8.3 15.9 4 11.6 4 6a1.2 1.2 0 0 1 1.2-1.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          title="Simulated Annealing Konvergenz"
+          aria-label="Simulated Annealing ausführen"
+          (click)="optimizeAndOpenSolver()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 13.5 8 9.5l2.8 2.2 4.7-5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="8" cy="9.5" r="1.1" fill="currentColor" />
+            <circle cx="15.5" cy="6.5" r="1.1" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          title="Baustein-Bibliothek"
+          aria-label="Baustein-Bibliothek anzeigen"
+          (click)="activeTab.set('options'); mobilePane.set('options')"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="4.2" y="4.2" width="4.6" height="4.6" rx="0.9" stroke="currentColor" stroke-width="1.5" />
+            <rect x="11.2" y="4.2" width="4.6" height="4.6" rx="0.9" stroke="currentColor" stroke-width="1.5" />
+            <rect x="4.2" y="11.2" width="4.6" height="4.6" rx="0.9" stroke="currentColor" stroke-width="1.5" />
+            <path d="M13.5 11.2v4.6M11.2 13.5h4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div class="rail-bottom">
+    <!-- Bottom 2 utility icons: ? and Gear -->
+    <div class="rail-lower">
       <button
         type="button"
-        class="rail-icon-btn"
-        title="Druckdialog / A4-PDF ausgeben"
-        aria-label="A4-Druckvorschau öffnen"
-        (click)="triggerPrintPdf()"
+        class="rail-btn"
+        title="Architektur- &amp; OIDC-Vertrag"
+        aria-label="IDML und OIDC Informationen öffnen"
+        (click)="openCodeExport()"
       >
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M6 6.5V3.8h8v2.7M6 14H4.2A1.2 1.2 0 0 1 3 12.8V8.2A1.2 1.2 0 0 1 4.2 7h11.6A1.2 1.2 0 0 1 17 8.2v4.6a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" />
-          <rect x="6" y="11.5" width="8" height="5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10 3.7a6.1 6.1 0 0 1 6.1 6.1 6.1 6.1 0 0 1-6.1 6.1c-1.1 0-2.1-.3-3-.8l-2.5.7.6-2.3a6 6 0 0 1-1.2-3.7A6.1 6.1 0 0 1 10 3.7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M8.6 8.2a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.8.6-.8 1.1M10 12.9v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="rail-btn"
+        title="Konfigurationen"
+        aria-label="Konfigurationen öffnen"
+        (click)="activeTab.set('config'); mobilePane.set('config')"
+      >
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="2.3" stroke="currentColor" stroke-width="1.55" />
+          <path d="M10 3.8v1.5M10 14.7v1.5M3.8 10h1.5M14.7 10h1.5M5.6 5.6l1.1 1.1M13.3 13.3l1.1 1.1M14.4 5.6l-1.1 1.1M6.7 13.3l-1.1 1.1" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
         </svg>
       </button>
     </div>
   </aside>
 
-  <!-- MAIN WORKSPACE COLUMN (3-Tier Top Chrome + Center A4 Stage + Right Inspector) -->
-  <div class="workspace-column">
-    <!-- TIER 1: APPLICATION HEADER (44px, #f3f4f6) -->
-    <header class="topbar-tier1 no-print">
-      <div class="tier1-left">
-        <span class="crumb-chevron" aria-hidden="true">‹</span>
-        <span class="brand-mark">RegelSatz Studio</span>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <label class="sr-only" for="scenario-select">Publikationsvorlage wählen</label>
-        <select
-          id="scenario-select"
-          class="scenario-select"
-          [ngModel]="activeScenarioId()"
-          (ngModelChange)="loadScenario($event)"
-        >
-          @for (sc of scenarios; track sc.id) {
-            <option [value]="sc.id">{{ sc.sector }} · {{ sc.title }}</option>
-          }
-        </select>
-      </div>
+  <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+  <div class="main-frame">
+    <!-- TIER 1: 56PX SILVER-SLATE APP HEADER (1:1 Slide 1, 2 & 3) -->
+    <header class="tier1-bar no-print">
+      <button
+        type="button"
+        class="back-crumb-btn"
+        title="Publikationsvorlage wechseln"
+        (click)="commandModalOpen.set(true)"
+      >
+        <svg class="chev-back" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10.5 3.2 5.5 8l5 4.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="crumb-title">Publikationsauftrag</span>
+      </button>
 
-      <div class="tier1-center">
+      <div class="tier1-search-wrap">
         <button
           type="button"
-          class="cmdk-pill"
-          aria-label="Schnellsuche und Vorlagenwechsel öffnen (Strg+K)"
+          class="search-pill"
+          aria-label="Durchsuchen und Vorlagen öffnen (Strg+K)"
           (click)="commandModalOpen.set(true)"
         >
-          <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
-            <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          <svg class="icon-15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7.2" cy="7.2" r="4.6" stroke="currentColor" stroke-width="1.45" />
+            <path d="m10.7 10.7 2.8 2.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
           </svg>
-          <span>Vorlage, Regel oder Baustein suchen…</span>
-          <kbd>Ctrl+K</kbd>
+          <span class="search-placeholder">Durchsuchen</span>
+          <span class="ctrlk-chip">Ctrl + K</span>
         </button>
       </div>
 
-      <div class="tier1-right">
-        @if (oidcSession(); as oidc) {
-          <button
-            type="button"
-            class="oidc-chip"
-            title="OAuth 2.0 / OIDC PKCE (S256) Sitzung inspizieren"
-            (click)="activeTab.set('export'); mobilePane.set('export')"
-          >
-            <span class="status-dot dot-pass" aria-hidden="true"></span>
-            <span class="tabular">OIDC {{ oidc.pkceMethod }} · {{ oidc.roles[0] }}</span>
-          </button>
-        }
-        <span class="avatar-badge" title="Divo Khairul Rahim Tarjono · 100% Remote DTP-Backend">DT</span>
+      <div class="tier1-utilities">
+        <button
+          type="button"
+          class="util-icon-btn"
+          title="Neuen Absatz-Baustein einfügen"
+          aria-label="Baustein schnell einfügen"
+          (click)="quickInsertParagraphBlock()"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 3.8v10.4M3.8 9h10.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="util-icon-btn"
+          title="KI-Agenten-Pipeline öffnen"
+          aria-label="KI-Agenten-Pipeline öffnen"
+          (click)="openKiSection()"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4.5 4.2h2l.9 2.2-1.2 1a7 7 0 0 0 4.3 4.3l1-1.2 2.2.9v2a1.1 1.1 0 0 1-1.1 1.1C7.3 14.5 3.5 10.7 3.5 5.3a1.1 1.1 0 0 1 1-1.1Z" stroke="currentColor" stroke-width="1.45" />
+            <circle cx="12.2" cy="4.8" r="0.8" fill="currentColor" />
+            <circle cx="14.4" cy="4.8" r="0.8" fill="currentColor" />
+            <circle cx="13.3" cy="6.8" r="0.8" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="util-icon-btn util-bell"
+          title="Regel-Audit Status prüfen"
+          aria-label="Regel-Audit Benachrichtigungen"
+          (click)="activeTab.set('config'); configSection.set('solver')"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M5.2 7.4a3.8 3.8 0 1 1 7.6 0v2.9l1.2 1.6H4l1.2-1.6V7.4ZM7.6 13.8a1.6 1.6 0 0 0 2.8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="bell-dot" aria-hidden="true"></span>
+        </button>
+
+        <button
+          type="button"
+          class="util-icon-btn"
+          title="IDML-XML &amp; DTP-JSON Export"
+          aria-label="IDML-XML und JSON Export öffnen"
+          (click)="openCodeExport()"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.8" width="11" height="10.4" rx="1.6" stroke="currentColor" stroke-width="1.5" />
+            <path d="M3.8 10.6h3l1 1.4h2.4l1-1.4h3" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="util-icon-btn"
+          title="OAuth 2.0 / OIDC PKCE (S256) aktiv"
+          aria-label="OAuth 2.0 OIDC Sitzung prüfen"
+          (click)="openCodeExport()"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.6" stroke="currentColor" stroke-width="1.5" />
+            <path d="m6.7 9.1 1.6 1.6 3.1-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <img
+          src="/avatar-divo.jpg"
+          alt="Profil Divo Tarjono"
+          class="user-avatar"
+          title="Divo Khairul Rahim Tarjono · OIDC PKCE (S256)"
+        />
       </div>
     </header>
 
-    <!-- TIER 2: DOCUMENT ACTION BAR (46px, #ffffff — matches Willy Leal 'Better Rider' + 'Gerar documento' bar) -->
-    <div class="topbar-tier2 no-print">
-      <div class="tier2-doc-meta">
-        <svg class="icon-16 doc-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <rect x="2.5" y="1.8" width="11" height="12.4" rx="1.4" stroke="currentColor" stroke-width="1.35" />
-          <path d="M5 5.2h6M5 8h6M5 10.8h3.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+    <!-- TIER 2: 54PX FULL-WIDTH DOCUMENT BAR (1:1 'Better Rider' ... eye, duplicate, 'Gerar documento', X) -->
+    <div class="tier2-docbar no-print">
+      <div class="docbar-left">
+        <svg class="doc-page-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M4.5 2.5h6.6l3.4 3.4v9.6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M10.8 2.6v3.5h3.5M6.5 8.5h5M6.5 11.1h5M6.5 13.6h3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
         </svg>
-        <h1 class="doc-title">{{ documentTitle() }}</h1>
-        <span class="sector-tag">{{ documentSector() }}</span>
-        <span class="mono-code tabular" title="Deterministische Layout-Prüfsumme">
-          {{ documentCode() }} · #{{ solverResult().layoutChecksum.slice(0, 8) }}
-        </span>
+        <h1 class="docbar-title">{{ documentTitle() }}</h1>
       </div>
 
-      <div class="tier2-actions">
+      <div class="docbar-right">
         <button
           type="button"
-          class="ghost-btn"
-          [attr.aria-pressed]="previewCleanMode()"
-          (click)="previewCleanMode.set(!previewCleanMode())"
+          class="doc-action-icon"
+          [class.doc-action-icon-active]="showDtpGuides()"
+          [attr.aria-pressed]="showDtpGuides()"
+          title="12-Spalten-Satzraster &amp; Beschnittvorschau umschalten"
+          aria-label="12-Spalten-Satzraster Vorschau umschalten"
+          (click)="showDtpGuides.set(!showDtpGuides())"
         >
-          <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.35" />
-            <circle cx="8" cy="8" r="1.9" stroke="currentColor" stroke-width="1.35" />
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M2.2 10S5.2 4.8 10 4.8 17.8 10 17.8 10 14.8 15.2 10 15.2 2.2 10 2.2 10Z" stroke="currentColor" stroke-width="1.55" />
+            <circle cx="10" cy="10" r="2.3" stroke="currentColor" stroke-width="1.55" />
           </svg>
-          <span>{{ previewCleanMode() ? 'Hilfslinien zeigen' : 'Reindruck' }}</span>
         </button>
 
         <button
           type="button"
-          class="score-pill tabular"
-          [class.score-pill-warn]="solverResult().hardViolationCount > 0"
-          (click)="activeTab.set('rules'); mobilePane.set('rules')"
-          title="Regel-Score &amp; Verstöße öffnen"
+          class="doc-action-icon"
+          title="Prüfvorlage wechseln (Hochschule / Behörde / Verband)"
+          aria-label="Prüfvorlage wechseln"
+          (click)="cycleScenario()"
         >
-          <span
-            class="status-dot"
-            [class.dot-pass]="solverResult().hardViolationCount === 0"
-            [class.dot-fail]="solverResult().hardViolationCount > 0"
-            aria-hidden="true"
-          ></span>
-          <span>Regel-Score {{ solverResult().score }}/100</span>
-          @if (solverResult().deltaVsGreedy > 0) {
-            <strong class="delta-pos">+{{ solverResult().deltaVsGreedy }}</strong>
-          }
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="6.5" y="3.2" width="9.5" height="11.5" rx="1.4" stroke="currentColor" stroke-width="1.45" />
+            <path d="M4 6.5v9.3a1.4 1.4 0 0 0 1.4 1.4h7.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+            <path d="M9 7h4.5M9 9.6h4.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
         </button>
 
         <button
           type="button"
-          class="primary-cta-btn"
-          (click)="optimizeWithHeuristic()"
+          class="gerar-cta-btn"
+          (click)="optimizeAndOpenSolver()"
         >
-          <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.5 12.5 6.3 8l2.6 2.2L13.5 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <svg class="cta-doc-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="3.5" y="2.3" width="11" height="13.4" rx="1.5" stroke="currentColor" stroke-width="1.45" />
+            <path d="M6.2 6.2h5.6M6.2 9h5.6M6.2 11.8h3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
           </svg>
-          <span>Heuristik optimieren</span>
+          <span>Dokument prüfen</span>
+        </button>
+
+        <button
+          type="button"
+          class="doc-close-btn"
+          title="Ansicht auf Standardvorlage zurücksetzen"
+          aria-label="Dokumentansicht zurücksetzen"
+          (click)="resetCurrentScenario()"
+        >
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="m4.8 4.8 8.4 8.4M13.2 4.8l-8.4 8.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+          </svg>
         </button>
       </div>
     </div>
 
-    <!-- TIER 3: PRECISION DTP FORMATTING & SOLVER RIBBON (40px, #ffffff) -->
-    <div class="topbar-tier3 no-print" role="toolbar" aria-label="Layout-Löser und Satzspiegel-Hilfslinien">
-      <div class="ribbon-group">
-        <span class="ribbon-label">Löser:</span>
-        <div class="segmented-control" role="group" aria-label="Layout-Algorithmus">
-          <button
-            type="button"
-            class="seg-btn"
-            [class.seg-btn-active]="activeAlgorithm() === 'naive_greedy'"
-            [attr.aria-pressed]="activeAlgorithm() === 'naive_greedy'"
-            (click)="setAlgorithm('naive_greedy')"
-          >
-            Naive Greedy
-          </button>
-          <button
-            type="button"
-            class="seg-btn"
-            [class.seg-btn-active]="activeAlgorithm() === 'beam_search'"
-            [attr.aria-pressed]="activeAlgorithm() === 'beam_search'"
-            (click)="setAlgorithm('beam_search')"
-          >
-            Beam (k=4)
-          </button>
-          <button
-            type="button"
-            class="seg-btn"
-            [class.seg-btn-active]="activeAlgorithm() === 'simulated_annealing'"
-            [attr.aria-pressed]="activeAlgorithm() === 'simulated_annealing'"
-            (click)="setAlgorithm('simulated_annealing')"
-          >
-            Simulated Annealing
-          </button>
-        </div>
-      </div>
-
-      <span class="ribbon-divider" aria-hidden="true"></span>
-
-      <div class="ribbon-group">
-        <span class="ribbon-label">Satzhilfen:</span>
-        <button
-          type="button"
-          class="toggle-chip"
-          [class.toggle-chip-on]="showGrid12() && !previewCleanMode()"
-          [attr.aria-pressed]="showGrid12()"
-          (click)="previewCleanMode.set(false); showGrid12.set(!showGrid12())"
-        >
-          12-Spalten
-        </button>
-        <button
-          type="button"
-          class="toggle-chip"
-          [class.toggle-chip-on]="showBaseline4pt() && !previewCleanMode()"
-          [attr.aria-pressed]="showBaseline4pt()"
-          (click)="previewCleanMode.set(false); showBaseline4pt.set(!showBaseline4pt())"
-        >
-          Grundlinie 4pt
-        </button>
-        <button
-          type="button"
-          class="toggle-chip"
-          [class.toggle-chip-on]="showBleed3mm() && !previewCleanMode()"
-          [attr.aria-pressed]="showBleed3mm()"
-          (click)="previewCleanMode.set(false); showBleed3mm.set(!showBleed3mm())"
-        >
-          {{ rules().bleedMm }}mm Beschnitt
-        </button>
-        <button
-          type="button"
-          class="toggle-chip"
-          [class.toggle-chip-on]="showReadingOrder() && !previewCleanMode()"
-          [attr.aria-pressed]="showReadingOrder()"
-          (click)="previewCleanMode.set(false); showReadingOrder.set(!showReadingOrder())"
-        >
-          Lesefluss
-        </button>
-        <button
-          type="button"
-          class="toggle-chip"
-          [class.toggle-chip-on]="showViolationHeatmap() && !previewCleanMode()"
-          [attr.aria-pressed]="showViolationHeatmap()"
-          (click)="previewCleanMode.set(false); showViolationHeatmap.set(!showViolationHeatmap())"
-        >
-          Regel-Prüfung
-        </button>
-      </div>
-
-      <div class="ribbon-right tabular">
-        <span class="spec-readout">
-          DIN A4 · 210×297 mm · Weißraum {{ solverResult().whitespacePct }} %
-        </span>
-        <div class="zoom-stepper" role="group" aria-label="Ansichtszoom">
-          <button type="button" class="zoom-btn" aria-label="Verkleinern" (click)="stepZoom(-10)">−</button>
-          <span class="zoom-val">{{ zoomPct() }}%</span>
-          <button type="button" class="zoom-btn" aria-label="Vergrößern" (click)="stepZoom(10)">+</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MOBILE / TABLET MODE SWITCHER (< 860px) -->
-    <nav class="mobile-pane-bar no-print" aria-label="Ansichtsbereich wechseln">
+    <!-- MOBILE PANE SWITCHER (< 860px) -->
+    <nav class="mobile-switcher no-print" aria-label="Bereich wechseln">
       <button
         type="button"
-        class="mob-tab"
-        [class.mob-tab-active]="mobilePane() === 'canvas'"
+        class="mob-switch-btn"
+        [class.mob-switch-active]="mobilePane() === 'canvas'"
         (click)="mobilePane.set('canvas')"
       >
-        A4-Bogen
+        Dokument (A4)
       </button>
       <button
         type="button"
-        class="mob-tab"
-        [class.mob-tab-active]="mobilePane() === 'blocks'"
-        (click)="activeTab.set('blocks'); mobilePane.set('blocks')"
+        class="mob-switch-btn"
+        [class.mob-switch-active]="mobilePane() === 'options'"
+        (click)="activeTab.set('options'); mobilePane.set('options')"
       >
-        Bausteine &amp; KI
+        Bausteine
       </button>
       <button
         type="button"
-        class="mob-tab"
-        [class.mob-tab-active]="mobilePane() === 'rules'"
-        (click)="activeTab.set('rules'); mobilePane.set('rules')"
+        class="mob-switch-btn"
+        [class.mob-switch-active]="mobilePane() === 'config'"
+        (click)="activeTab.set('config'); mobilePane.set('config')"
       >
-        Regeln ({{ solverResult().score }})
-      </button>
-      <button
-        type="button"
-        class="mob-tab"
-        [class.mob-tab-active]="mobilePane() === 'export'"
-        (click)="activeTab.set('export'); mobilePane.set('export')"
-      >
-        IDML &amp; OIDC
+        Regeln &amp; Export ({{ solverResult().score }})
       </button>
     </nav>
 
-    <!-- CONTENT GRID: CENTER A4 PASTEBOARD + RIGHT 352PX INSPECTOR -->
-    <div class="studio-body">
-      <!-- CENTER A4 DRAFTING PASTEBOARD -->
-      <main
-        class="canvas-pasteboard"
-        [class.mobile-hidden]="mobilePane() !== 'canvas'"
-        aria-label="DIN-A4-Druckbogen Arbeitsfläche"
-      >
-        <div class="a4-stage-scaler" [style.max-width.px]="(560 * zoomPct()) / 100">
-          <!-- TOP MILLIMETER RULER -->
-          @if (!previewCleanMode()) {
-            <div class="ruler-top no-print tabular" aria-hidden="true">
-              @for (tick of rulerTicksX; track tick) {
-                <span class="ruler-tick-x" [style.left]="mmToPctX(tick)">{{ tick }}</span>
-              }
-            </div>
-          }
+    <!-- ==================== T-JUNCTION SPLIT BELOW TIER 2 (LEFT EDITOR + RIGHT INSPECTOR) ==================== -->
+    <div class="editor-split">
+      <!-- LEFT COLUMN: TIER 3 FORMATTING RIBBON + SMOOTH PASTEBOARD + A4 DOCUMENT SHEET -->
+      <div class="editor-left-col" [class.mobile-hide]="mobilePane() !== 'canvas'">
+        <!-- TIER 3: 48PX BORDERLESS EDITORIAL FORMATTING RIBBON (1:1 Slide 2) -->
+        <div class="tier3-ribbon no-print" role="toolbar" aria-label="Text- und Satzformatierung">
+          <div class="fmt-cluster">
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="Baustein am Seitenende anfügen"
+              aria-label="Neuen Rahmen anfügen"
+              (click)="quickInsertParagraphBlock()"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M10.5 14.2H4.6A1.4 1.4 0 0 1 3.2 12.8V4.6A1.4 1.4 0 0 1 4.6 3.2h8.2a1.4 1.4 0 0 1 1.4 1.4v5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M13.2 10.8v4.4M11 13h4.4" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" />
+              </svg>
+            </button>
 
-          <div class="a4-with-left-ruler">
-            <!-- LEFT MILLIMETER RULER -->
-            @if (!previewCleanMode()) {
-              <div class="ruler-left no-print tabular" aria-hidden="true">
-                @for (tick of rulerTicksY; track tick) {
-                  <span class="ruler-tick-y" [style.top]="mmToPctY(tick)">{{ tick }}</span>
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="Rückgängig"
+              aria-label="Rückgängig"
+              [disabled]="historyStack().length === 0"
+              (click)="undo()"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M6.3 5.2 3.6 7.8l2.7 2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4 7.8h6.2a4.1 4.1 0 1 1 0 8.2H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="Wiederholen"
+              aria-label="Wiederholen"
+              [disabled]="redoStack().length === 0"
+              (click)="redo()"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="m11.7 5.2 2.7 2.6-2.7 2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M14 7.8H7.8a4.1 4.1 0 1 0 0 8.2h2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <span class="fmt-sep" aria-hidden="true"></span>
+
+          <div class="fmt-select-wrap">
+            <label class="sr-only" for="fmt-style-select">Absatzstil</label>
+            <select
+              id="fmt-style-select"
+              class="fmt-clean-select w-style"
+              [ngModel]="selectedStylePreset()"
+              (ngModelChange)="selectedStylePreset.set($event)"
+            >
+              <option value="Titel">Titel</option>
+              <option value="Untertitel">Untertitel</option>
+              <option value="Fließtext">Fließtext</option>
+              <option value="Normzitat">Normzitat</option>
+            </select>
+            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <span class="fmt-sep" aria-hidden="true"></span>
+
+          <div class="fmt-select-wrap">
+            <label class="sr-only" for="fmt-font-select">Schriftfamilie</label>
+            <select
+              id="fmt-font-select"
+              class="fmt-clean-select w-font"
+              [ngModel]="selectedFontFamily()"
+              (ngModelChange)="selectedFontFamily.set($event)"
+            >
+              <option value="Georgia / Inter">Schriftart</option>
+              <option value="Georgia Serif">Georgia Serif</option>
+              <option value="Inter Grotesk">Inter Grotesk</option>
+            </select>
+            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <span class="fmt-sep" aria-hidden="true"></span>
+
+          <div class="fmt-select-wrap">
+            <label class="sr-only" for="fmt-size-select">Schriftgröße in Punkt</label>
+            <select
+              id="fmt-size-select"
+              class="fmt-clean-select w-size tabular"
+              [ngModel]="selectedFontSizePt()"
+              (ngModelChange)="selectedFontSizePt.set($event)"
+            >
+              <option value="12">12</option>
+              <option value="14">14</option>
+              <option value="18">18</option>
+              <option value="24">24</option>
+            </select>
+            <svg class="fmt-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="m2.8 4.4 3.2 3.2 3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <span class="fmt-sep" aria-hidden="true"></span>
+
+          <div class="fmt-cluster fmt-cluster-wide">
+            <!-- Paint bucket droplet toggles 12-Spalten DTP Grid Overlay -->
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              [class.fmt-icon-on]="showDtpGuides()"
+              [attr.aria-pressed]="showDtpGuides()"
+              title="12-Spalten-Raster &amp; Satzspiegel einblenden"
+              aria-label="12-Spalten-Raster umschalten"
+              (click)="showDtpGuides.set(!showDtpGuides())"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M8.5 3.6 3.8 8.3a1.5 1.5 0 0 0 0 2.1l2.8 2.8a1.5 1.5 0 0 0 2.1 0l4.7-4.7-4.9-4.9Z" stroke="currentColor" stroke-width="1.45" />
+                <path d="M14.3 11.2c.8 1 1.3 1.8 1.3 2.4a1.3 1.3 0 0 1-2.6 0c0-.6.5-1.4 1.3-2.4Z" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn fmt-glyph-a"
+              [class.fmt-icon-on]="showBaseline4pt()"
+              [attr.aria-pressed]="showBaseline4pt()"
+              title="4-pt-Grundlinienraster umschalten"
+              aria-label="Grundlinienraster umschalten"
+              (click)="showBaseline4pt.set(!showBaseline4pt())"
+            >
+              <span>A</span>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn fmt-glyph-b"
+              [class.fmt-icon-on]="boldActive()"
+              [attr.aria-pressed]="boldActive()"
+              aria-label="Fettschrift"
+              (click)="boldActive.set(!boldActive())"
+            >
+              <strong>B</strong>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn fmt-glyph-i"
+              [class.fmt-icon-on]="italicActive()"
+              [attr.aria-pressed]="italicActive()"
+              aria-label="Kursiv"
+              (click)="italicActive.set(!italicActive())"
+            >
+              <em>I</em>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn fmt-glyph-u"
+              [class.fmt-icon-on]="underlineActive()"
+              [attr.aria-pressed]="underlineActive()"
+              aria-label="Unterstrichen"
+              (click)="underlineActive.set(!underlineActive())"
+            >
+              <span>U</span>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              aria-label="Linksbündig"
+              (click)="textAlignMode.set('left')"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3.5 4.8h11M3.5 8h7.5M3.5 11.2h11M3.5 14.4h6.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              [class.fmt-icon-on]="textAlignMode() === 'center'"
+              aria-label="Zentriert"
+              (click)="textAlignMode.set('center')"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3.5 4.8h11M5.3 8h7.4M3.5 11.2h11M5.8 14.4h6.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              [class.fmt-icon-on]="textAlignMode() === 'right'"
+              aria-label="Rechtsbündig"
+              (click)="textAlignMode.set('right')"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3.5 4.8h11M7 8h7.5M3.5 11.2h11M8 14.4h6.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              [class.fmt-icon-on]="textAlignMode() === 'justify'"
+              aria-label="Blocksatz"
+              (click)="textAlignMode.set('justify')"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3.5 4.8h11M3.5 8h11M3.5 11.2h11M3.5 14.4h11" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="Lesereihenfolge einblenden"
+              aria-label="Aufzählung und Lesefluss"
+              [class.fmt-icon-on]="showReadingOrder()"
+              (click)="showDtpGuides.set(true); showReadingOrder.set(!showReadingOrder())"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="4.3" cy="5.2" r="1" fill="currentColor" />
+                <circle cx="4.3" cy="9" r="1" fill="currentColor" />
+                <circle cx="4.3" cy="12.8" r="1" fill="currentColor" />
+                <path d="M7.2 5.2h7.3M7.2 9h7.3M7.2 12.8h7.3" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="Nummerierte Prüfpunkte"
+              aria-label="Nummerierte Liste"
+              (click)="activeTab.set('config'); configSection.set('solver')"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M4.3 4.2v2.4M3.7 10.5h1.4l-1.4 1.8h1.5M7.4 5.2h7.1M7.4 9h7.1M7.4 12.8h7.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="A4-Druckvorschau / PDF"
+              aria-label="Verknüpfung und Druckausgabe"
+              (click)="triggerPrintPdf()"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M7.6 10.4a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2L8.5 5.3" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+                <path d="M10.4 7.6a3 3 0 0 0-4.2 0L4.1 9.7a3 3 0 0 0 4.2 4.2l1.2-1.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="fmt-icon-btn"
+              title="InDesign IDML-XML &amp; Canonical JSON anzeigen"
+              aria-label="IDML-XML Quellcode öffnen"
+              (click)="openCodeExport()"
+            >
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M6.2 6.2 3.2 9l3 2.8M11.8 6.2 14.8 9l-3 2.8M10.1 4.6 7.9 13.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SMOOTH MATTE PASTEBOARD + CENTERED WHITE DOCUMENT SHEET (1:1 Slide 1 & Slide 2) -->
+        <main class="pasteboard-area" aria-label="DIN-A4-Dokumentblatt">
+          <article class="doc-paper" [style.text-align]="textAlignMode()">
+            <!-- Optional Toggleable 12-Column DTP Overlay & 3mm Bleed Guide -->
+            @if (showDtpGuides()) {
+              <div class="dtp-grid-layer no-print" aria-hidden="true">
+                <div class="dtp-bleed-frame">
+                  <span class="tabular">DIN A4 · +{{ rules().bleedMm }} mm Beschnitt · Score {{ solverResult().score }}/100</span>
+                </div>
+                <div class="dtp-cols-12">
+                  @for (c of twelveCols; track c) {
+                    <span></span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (showBaseline4pt()) {
+              <div class="dtp-baseline-layer no-print" aria-hidden="true"></div>
+            }
+
+            <!-- 1. FLUSH WIDE EDITORIAL HERO PHOTOGRAPH (1:1 Slide 1 & Slide 2 raw concrete + warm ochre DTP press plate) -->
+            @if (heroFrame(); as hero) {
+              <figure
+                class="paper-hero-banner"
+                [class.frame-selected]="selectedBlockId() === hero.block.id"
+                [class.frame-has-violation]="hero.violatedRuleCodes.length > 0"
+                (click)="selectFrame(hero.block.id, $event)"
+              >
+                <img
+                  src="/hero-editorial.jpg"
+                  alt="Präzisions-Andruckpresse auf Sichtbeton — Satzspiegel-Referenz DIN A4"
+                  class="hero-plate-img"
+                />
+
+                @if (showDtpGuides() || hero.violatedRuleCodes.length > 0) {
+                  <figcaption class="dtp-hud-chip no-print tabular">
+                    @if (showReadingOrder()) { <b>#{{ hero.orderIndex }}</b> }
+                    <span>{{ hero.block.imageDpi ?? 300 }} DPI · {{ hero.wMm }}×{{ hero.hMm }} mm</span>
+                    @for (v of hero.violatedRuleCodes; track v) {
+                      <em class="hud-err">{{ v }}</em>
+                    }
+                  </figcaption>
+                }
+              </figure>
+            }
+
+            <!-- 2. LARGE BOLD EDITORIAL SERIF HEADLINE (1:1 'Good Pratices for Better Rider') -->
+            @if (titleFrame(); as tf) {
+              <div
+                class="paper-title-block"
+                [class.frame-selected]="selectedBlockId() === tf.block.id"
+                (click)="selectFrame(tf.block.id, $event)"
+              >
+                <h2
+                  class="paper-serif-h1"
+                  [class.is-italic]="italicActive()"
+                  [class.is-underlined]="underlineActive()"
+                >
+                  {{ activeScenarioId() === 'uni-leipzig-ki' ? 'Richtlinien für den Hochschulsatz' : tf.block.title }}
+                </h2>
+                @if (showDtpGuides()) {
+                  <span class="inline-dtp-meta no-print tabular">
+                    @if (showReadingOrder()) { #{{ tf.orderIndex }} · }
+                    Sp. 1–12 · {{ tf.block.fontPt }} pt Georgia Serif · Kontrast {{ tf.block.contrastRatio }}:1
+                  </span>
                 }
               </div>
             }
 
-            <!-- PHYSICAL ISO A4 SHEET (Exact 210 : 297 proportion) -->
-            <div class="a4-sheet-outer" role="region" aria-label="DIN A4 Satzvorschau">
-              <!-- 3mm Bleed Guide & Crop Marks -->
-              @if (showBleed3mm() && !previewCleanMode()) {
-                <div class="bleed-guide no-print" aria-hidden="true">
-                  <span class="bleed-tag tabular">+{{ rules().bleedMm }} mm Beschnitt (ISO 12647)</span>
-                </div>
-              }
+            <!-- 3. CRISP 7-8 LINE SANS-SERIF EDITORIAL PARAGRAPH (1:1 body density & line-height) -->
+            @if (leadFrame(); as lf) {
+              <div
+                class="paper-lead-block"
+                [class.frame-selected]="selectedBlockId() === lf.block.id"
+                [class.frame-has-violation]="lf.violatedRuleCodes.length > 0"
+                (click)="selectFrame(lf.block.id, $event)"
+              >
+                <p
+                  class="paper-body-p"
+                  [class.is-bold]="boldActive()"
+                  [class.is-italic]="italicActive()"
+                  [class.is-underlined]="underlineActive()"
+                >
+                  Hochschulen, Behörden und Verbände publizieren jährlich hunderte Merkblätter, Studienordnungen
+                  und Jahresberichte im DIN-A4-Format. Durch die formale Modellierung typografischer Design-Regeln
+                  auf einem zwölfspaltigen Satzspiegel sowie heuristische Layout-Löser (Simulated Annealing und
+                  Beam Search) werden Spaltenbrüche, Hurenkinder, Überläufe und Kontrastmängel nach BITV 2.0
+                  bereits vor der maschinellen Übergabe an Adobe-InDesign-IDML- und PDF/UA-Pipelines zuverlässig
+                  ausgeschlossen.
+                </p>
+              </div>
+            }
 
-              <!-- Safe Margin Box (Satzspiegel) -->
-              @if (!previewCleanMode()) {
+            <!-- 4. ICONIC 'SOLTAR AQUI' ('Hier ablegen') BLUE INSERTION LINE + FLOATING DRAG CARD + '+' CIRCLE (1:1 Slide 1) -->
+            <div class="dropzone-stage no-print">
+              <div class="dropzone-line"></div>
+              <button
+                type="button"
+                class="dropzone-pill"
+                (click)="quickInsertParagraphBlock()"
+              >
+                Hier ablegen
+              </button>
+
+              <!-- Floating translucent drag-preview mini-card with white gloved grabbing hand & blue '+' circle -->
+              <div
+                class="floating-drag-card"
+                role="button"
+                tabindex="0"
+                title="Klicken, um neuen DTP-Baustein auf dem 12-Spalten-Raster einzufügen"
+                aria-label="Neuen DTP-Baustein hier einfügen"
+                (click)="quickInsertParagraphBlock()"
+                (keydown.enter)="quickInsertParagraphBlock()"
+              >
+                <!-- White gloved grabbing hand SVG cursor -->
+                <svg class="grab-hand-svg" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <path
+                    d="M7.5 10.2V6.8a1.3 1.3 0 0 1 2.6 0v2.4V5.9a1.3 1.3 0 0 1 2.6 0v3.3V6.6a1.3 1.3 0 0 1 2.6 0v3.2V8.1a1.2 1.2 0 0 1 2.4 0v5.1c0 3-2.2 5.2-5.3 5.2H11c-2.3 0-4.1-1.3-5.1-3.3l-1.4-2.7a1.3 1.3 0 0 1 2.1-1.5l.9.8Z"
+                    fill="#ffffff"
+                    stroke="#22252c"
+                    stroke-width="1.55"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <div class="drag-card-lines" aria-hidden="true">
+                  <span class="dc-title"></span>
+                  <span class="dc-line"></span>
+                  <span class="dc-line"></span>
+                  <span class="dc-line dc-short"></span>
+                </div>
+                <span class="drag-plus-circle" aria-hidden="true">+</span>
+              </div>
+            </div>
+
+            <!-- 5. PLACED DTP BLOCKS BELOW THE INSERTION ZONE (Clean above-the-fold paper margin on load, revealed on scroll or insert) -->
+            <section
+              class="supplementary-dtp-grid"
+              [class.supp-grid-revealed]="historyStack().length > 0 || showDtpGuides()"
+              aria-label="Weitere platzierte Satzbausteine"
+            >
+              @for (frame of supplementaryFrames(); track frame.block.id) {
                 <div
-                  class="margin-guide no-print"
-                  [style.left]="mmToPctX(rules().marginSideMm)"
-                  [style.right]="mmToPctX(rules().marginSideMm)"
-                  [style.top]="mmToPctY(rules().marginTopMm)"
-                  [style.bottom]="mmToPctY(rules().marginBottomMm)"
-                  aria-hidden="true"
-                ></div>
-              }
-
-              <!-- 12-Column Grid Overlay -->
-              @if (showGrid12() && !previewCleanMode()) {
-                <div class="grid12-overlay no-print" aria-hidden="true">
-                  @for (col of twelveCols; track col) {
-                    <div
-                      class="grid12-col"
-                      [style.left]="colGuideLeftPct(col)"
-                      [style.width]="colGuideWidthPct()"
-                      [style.top]="mmToPctY(rules().marginTopMm)"
-                      [style.bottom]="mmToPctY(rules().marginBottomMm)"
-                    ></div>
-                  }
-                </div>
-              }
-
-              <!-- 4pt Baseline Grid Overlay -->
-              @if (showBaseline4pt() && !previewCleanMode()) {
-                <div class="baseline-overlay no-print" aria-hidden="true"></div>
-              }
-
-              <!-- PLACED DTP FRAMES (Computed in exact millimeters by active solver) -->
-              @for (frame of solverResult().frames; track frame.block.id) {
-                <article
-                  class="dtp-frame"
-                  [class.dtp-frame-selected]="selectedBlockId() === frame.block.id && !previewCleanMode()"
-                  [class.dtp-frame-violation]="showViolationHeatmap() && !previewCleanMode() && frame.violatedRuleCodes.length > 0"
-                  [style.left]="mmToPctX(frame.xMm)"
-                  [style.top]="mmToPctY(frame.yMm)"
-                  [style.width]="mmToPctX(frame.wMm)"
-                  [style.height]="mmToPctY(frame.hMm)"
+                  class="supp-block"
+                  [class.supp-span-6]="frame.colSpan === 6"
+                  [class.supp-span-8]="frame.colSpan === 8"
+                  [class.supp-span-12]="frame.colSpan === 12"
+                  [class.frame-selected]="selectedBlockId() === frame.block.id"
+                  [class.frame-has-violation]="frame.violatedRuleCodes.length > 0"
                   tabindex="0"
                   (click)="selectFrame(frame.block.id, $event)"
                   (keydown.enter)="selectFrame(frame.block.id, $event)"
                 >
-                  <!-- Frame Coordinate / Violation / Reading-Order Micro Badge -->
-                  @if (!previewCleanMode() && (selectedBlockId() === frame.block.id || showReadingOrder() || (showViolationHeatmap() && frame.violatedRuleCodes.length > 0))) {
-                    <div class="frame-hud no-print tabular">
-                      @if (showReadingOrder()) {
-                        <span class="hud-order">#{{ frame.orderIndex }}</span>
-                      }
-                      <span>Sp. {{ frame.colStart }}–{{ frame.colStart + frame.colSpan - 1 }} · {{ frame.xMm }}×{{ frame.yMm }} mm</span>
-                      @for (code of frame.violatedRuleCodes; track code) {
-                        <span class="hud-viol">{{ code }}</span>
-                      }
-                    </div>
-                  }
-
-                  <!-- RENDER BY DTP BLOCK KIND -->
                   @switch (frame.block.kind) {
                     @case ('header_meta') {
-                      <div class="blk-header-meta">
-                        <span class="blk-meta-left">{{ frame.block.title }}</span>
-                        <span class="blk-meta-right tabular">{{ frame.block.eyebrow }}</span>
+                      <div class="supp-meta-bar tabular">
+                        <span>{{ frame.block.title }}</span>
+                        <span>{{ frame.block.eyebrow }}</span>
                       </div>
                     }
-
-                    @case ('hero_figure') {
-                      <div class="blk-hero-figure" [class.blk-low-dpi]="frame.block.imageDpi !== undefined && frame.block.imageDpi < 300">
-                        <svg class="dtp-diagram-svg" viewBox="0 0 520 96" fill="none" aria-hidden="true">
-                          <rect x="1" y="1" width="518" height="94" rx="3" fill="#F8FAFC" stroke="#CBD5E1" />
-                          <rect x="16" y="12" width="148" height="72" rx="2" fill="#EFF6FF" stroke="#1D5BD6" stroke-dasharray="3 2" />
-                          <rect x="174" y="12" width="172" height="32" rx="2" fill="#FFFFFF" stroke="#94A3B8" />
-                          <rect x="174" y="52" width="82" height="32" rx="2" fill="#FFFFFF" stroke="#94A3B8" />
-                          <rect x="264" y="52" width="82" height="32" rx="2" fill="#FFFFFF" stroke="#94A3B8" />
-                          <rect x="356" y="12" width="148" height="72" rx="2" fill="#F1F5F9" stroke="#64748B" />
-                          <line x1="8" y1="6" x2="512" y2="6" stroke="#E11D48" stroke-width="0.8" stroke-dasharray="2 2" />
-                          <text x="26" y="33" fill="#1E3A8A" font-size="9" font-family="monospace" font-weight="700">12-SPALTEN SATZSPIEGEL</text>
-                          <text x="26" y="48" fill="#334155" font-size="8" font-family="sans-serif">178 × 265 mm · Steg 4,0 mm</text>
-                          <text x="26" y="63" fill="#15803D" font-size="8" font-family="monospace">Grundlinie: 4,0 pt Raster</text>
-                          <text x="184" y="31" fill="#17191A" font-size="8.5" font-family="Georgia, serif" font-weight="700">Serif-Titel &amp; Lesefluss</text>
-                          <text x="366" y="33" fill="#17191A" font-size="8" font-family="monospace" font-weight="700">IDML / PDF-UA AST</text>
-                          <text x="366" y="49" fill="#475467" font-size="7.5" font-family="monospace">DPI: {{ frame.block.imageDpi ?? 300 }} · CMYK/sRGB</text>
-                          <text x="366" y="64" fill="#475467" font-size="7.5" font-family="monospace">Löser: {{ solverResult().algorithm }}</text>
-                        </svg>
-                        <div class="fig-caption">
-                          <span>{{ frame.block.title }}</span>
-                          <span class="tabular">{{ frame.block.imageDpi ?? 300 }} DPI</span>
-                        </div>
-                      </div>
-                    }
-
-                    @case ('editorial_title') {
-                      <div class="blk-editorial-title">
-                        @if (frame.block.eyebrow) {
-                          <div class="blk-eyebrow">{{ frame.block.eyebrow }}</div>
-                        }
-                        <h2 class="a4-serif-h1">{{ frame.block.title }}</h2>
-                        <p class="a4-subtitle">{{ frame.block.body }}</p>
-                      </div>
-                    }
-
-                    @case ('lead_paragraph') {
-                      <div class="blk-paragraph">
-                        <div class="blk-sec-heading">{{ frame.block.title }}</div>
-                        <p class="a4-body-copy">{{ frame.block.body }}</p>
-                      </div>
-                    }
-
-                    @case ('two_col_body') {
-                      <div class="blk-two-col">
-                        <div class="blk-sec-heading">{{ frame.block.title }}</div>
-                        <div class="two-col-grid">
-                          <p class="a4-body-copy">{{ frame.block.body }}</p>
-                          <p class="a4-body-copy">{{ frame.block.secondaryBody }}</p>
-                        </div>
-                      </div>
-                    }
-
                     @case ('info_callout') {
-                      <div class="blk-callout" [class.blk-low-contrast]="frame.block.contrastRatio < rules().minContrastAa">
-                        <div class="callout-top">
-                          <span class="callout-tag">{{ frame.block.eyebrow || 'REGELBOX' }}</span>
-                          <span class="tabular callout-contrast">{{ frame.block.contrastRatio.toFixed(1) }}:1</span>
+                      <div class="supp-card">
+                        <div class="supp-kicker tabular">
+                          <span>{{ frame.block.eyebrow || 'SATZREGEL' }}</span>
+                          <span>Kontrast {{ frame.block.contrastRatio.toFixed(1) }}:1</span>
                         </div>
-                        <div class="callout-title">{{ frame.block.title }}</div>
-                        <p class="a4-body-copy">{{ frame.block.body }}</p>
+                        <h3>{{ frame.block.title }}</h3>
+                        <p>{{ frame.block.body }}</p>
                       </div>
                     }
-
                     @case ('quote_block') {
-                      <div class="blk-quote">
-                        <div class="callout-top">
-                          <span class="callout-tag">{{ frame.block.eyebrow || 'RICHTLINIE' }}</span>
-                          <span class="tabular callout-contrast">{{ frame.block.contrastRatio.toFixed(1) }}:1</span>
+                      <div class="supp-card supp-quote">
+                        <div class="supp-kicker tabular">
+                          <span>{{ frame.block.eyebrow || 'RICHTLINIE' }}</span>
+                          <span>{{ frame.colSpan }} Spalten</span>
                         </div>
-                        <div class="callout-title">{{ frame.block.title }}</div>
-                        <p class="a4-quote-copy">{{ frame.block.body }}</p>
+                        <h3>{{ frame.block.title }}</h3>
+                        <p><em>{{ frame.block.body }}</em></p>
                       </div>
                     }
-
                     @case ('idml_slot') {
-                      <div class="blk-idml">
-                        <div class="callout-top">
-                          <span class="idml-chip">IDML XML-FRAME</span>
-                          <span class="tabular callout-contrast">pt-gebunden</span>
+                      <div class="supp-card supp-idml">
+                        <div class="supp-kicker tabular">
+                          <span>IDML-VARIABLENFELD</span>
+                          <span>{{ frame.wMm }}×{{ frame.hMm }} mm</span>
                         </div>
-                        <div class="callout-title">{{ frame.block.title }}</div>
-                        <p class="a4-mono-copy">{{ frame.block.body }}</p>
+                        <h3>{{ frame.block.title }}</h3>
+                        <code>{{ frame.block.body }}</code>
                       </div>
                     }
-
+                    @case ('two_col_body') {
+                      <div class="supp-two-col">
+                        <h3>{{ frame.block.title }}</h3>
+                        <div class="supp-cols-pair">
+                          <p>{{ frame.block.body }}</p>
+                          <p>{{ frame.block.secondaryBody }}</p>
+                        </div>
+                      </div>
+                    }
                     @case ('data_table') {
-                      <div class="blk-table-wrap">
-                        <div class="blk-sec-heading">{{ frame.block.title }}</div>
-                        <table class="a4-table">
+                      <div class="supp-table-box">
+                        <h3>{{ frame.block.title }}</h3>
+                        <table class="paper-spec-table">
                           <thead>
                             <tr>
                               <th>Prüfkriterium</th>
-                              <th>Sollwert / Norm</th>
-                              <th>Freigabestatus</th>
+                              <th>Sollwert</th>
+                              <th>Status</th>
                             </tr>
                           </thead>
                           <tbody>
-                            @for (row of frame.block.tableRows ?? []; track row.col1) {
+                            @for (r of frame.block.tableRows ?? []; track r.col1) {
                               <tr>
-                                <td>{{ row.col1 }}</td>
-                                <td class="tabular">{{ row.col2 }}</td>
-                                <td>{{ row.col3 }}</td>
+                                <td>{{ r.col1 }}</td>
+                                <td class="tabular">{{ r.col2 }}</td>
+                                <td>{{ r.col3 }}</td>
                               </tr>
                             }
                           </tbody>
                         </table>
                       </div>
                     }
-
                     @case ('metric_row') {
-                      <div class="blk-metrics">
+                      <div class="supp-kpi-strip">
                         @for (m of frame.block.metrics ?? []; track m.label) {
-                          <div class="metric-cell">
-                            <strong class="metric-val tabular">{{ m.value }}</strong>
-                            <span class="metric-lbl">{{ m.label }}</span>
+                          <div class="supp-kpi-item">
+                            <strong class="tabular">{{ m.value }}</strong>
+                            <span>{{ m.label }}</span>
                           </div>
                         }
                       </div>
                     }
-
                     @case ('divider_rule') {
-                      <div class="blk-divider"><hr /></div>
+                      <hr class="supp-hr" />
                     }
-
                     @case ('imprint_footer') {
-                      <div class="blk-footer">
+                      <footer class="supp-imprint tabular">
                         <span>{{ frame.block.body }}</span>
-                        <span class="tabular">Seite 1 / 1</span>
+                        <span>{{ documentCode() }} · SHA {{ solverResult().layoutChecksum.slice(0, 8) }}</span>
+                      </footer>
+                    }
+                    @default {
+                      <div class="supp-card">
+                        <h3>{{ frame.block.title }}</h3>
+                        <p>{{ frame.block.body }}</p>
                       </div>
                     }
                   }
-                </article>
+                </div>
               }
+            </section>
+          </article>
+        </main>
+      </div>
 
-              <!-- Dashed Blue Drop-Target Affordance (grounded in Willy Leal 'Solte aqui' reference) -->
-              @if (!previewCleanMode() && solverResult().overflowMm === 0) {
+      <!-- ==================== RIGHT 336PX PANEL ('Dokument-Editor' — 1:1 Slide 1 & Slide 3) ==================== -->
+      <aside
+        class="right-editor-panel no-print"
+        [class.mobile-hide]="mobilePane() === 'canvas'"
+        aria-label="Dokument-Editor"
+      >
+        <div class="rp-header">
+          <h2 class="rp-title">Dokument-Editor</h2>
+        </div>
+
+        <!-- EXACT 2-TAB UNDERLINE BAR: 'Optionen' (pencil) | 'Konfigurationen' (gear) -->
+        <div class="rp-tabs" role="tablist" aria-label="Dokument-Editor Bereiche">
+          <button
+            type="button"
+            role="tab"
+            class="rp-tab"
+            [class.rp-tab-active]="activeTab() === 'options'"
+            [attr.aria-selected]="activeTab() === 'options'"
+            (click)="activeTab.set('options')"
+          >
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M11.4 2.6a1.4 1.4 0 0 1 2 2L5.6 12.4l-2.8.8.8-2.8 7.8-7.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" />
+            </svg>
+            <span>Optionen</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class="rp-tab"
+            [class.rp-tab-active]="activeTab() === 'config'"
+            [attr.aria-selected]="activeTab() === 'config'"
+            (click)="activeTab.set('config')"
+          >
+            <svg class="tab-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.45" />
+              <path d="M8 2.3v1.4M8 12.3v1.4M2.3 8h1.4M12.3 8h1.4M4 4l1 1M11 11l1 1M12 4l-1 1M5 11l-1 1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+            </svg>
+            <span>Konfigurationen</span>
+            @if (solverResult().hardViolationCount > 0) {
+              <span class="rp-viol-dot" aria-label="Regelverstoß vorhanden"></span>
+            }
+          </button>
+        </div>
+
+        <div class="rp-body">
+          <!-- ==================== TAB 1: OPTIONEN (1:1 Slide 3 — 'Auswählen und einfügen' + 11 Bespoke Tiles) ==================== -->
+          @if (activeTab() === 'options') {
+            <p class="rp-subtitle">Auswählen und einfügen</p>
+
+            <!-- EXACT 3x3 + 2 = 11 TILES WITH LABELS OUTSIDE & BELOW EACH ROUNDED SQUARE -->
+            <div class="tiles-grid-11">
+              @for (def of blockLibrary; track def.label; let idx = $index) {
                 <button
                   type="button"
-                  class="drop-slot-hint no-print"
-                  [style.left]="mmToPctX(rules().marginSideMm)"
-                  [style.width]="mmToPctX(210 - rules().marginSideMm * 2)"
-                  (click)="activeTab.set('blocks'); mobilePane.set('blocks')"
+                  class="tile-item"
+                  (click)="addBlockFromLibrary(def)"
+                  [attr.aria-label]="def.label + ' Baustein einfügen'"
                 >
-                  <span>+ Baustein auf 12-Spalten-Satzspiegel einfügen</span>
+                  <span class="tile-square" aria-hidden="true">
+                    @switch (idx) {
+                      <!-- 1. Chaves -> Variablen: { } at bottom-left -->
+                      @case (0) {
+                        <span class="wf-braces">&#123; &#125;</span>
+                      }
+                      <!-- 2. Título -> Titel: dark bar top + 2 faint grey lines -->
+                      @case (1) {
+                        <span class="wf-inner-pad">
+                          <i class="bar-dark w62 h5"></i>
+                          <i class="bar-light w84 h3"></i>
+                          <i class="bar-light w72 h3"></i>
+                        </span>
+                      }
+                      <!-- 3. Parágrafo -> Absatz: 4 crisp dark/medium paragraph lines -->
+                      @case (2) {
+                        <span class="wf-inner-pad wf-center-v">
+                          <i class="bar-mid w54 h2"></i>
+                          <i class="bar-dark w84 h25"></i>
+                          <i class="bar-dark w84 h25"></i>
+                          <i class="bar-mid w48 h2"></i>
+                        </span>
+                      }
+                      <!-- 4. Imagem -> Abbildung: centered mountain + sun -->
+                      @case (3) {
+                        <svg class="wf-svg-icon" viewBox="0 0 36 36" fill="none">
+                          <circle cx="21.5" cy="12.5" r="2.2" fill="#555b68" />
+                          <path d="M7.5 25.5 15 15l4.8 6.2 3.4-4.2 5.3 8.5H7.5Z" fill="#555b68" />
+                        </svg>
+                      }
+                      <!-- 5. Cabeçalho -> Kopfzeile: solid dark header band at top + faint lines -->
+                      @case (4) {
+                        <span class="wf-band-layout">
+                          <i class="band-solid"></i>
+                          <i class="bar-light w82 h3"></i>
+                          <i class="bar-light w82 h3"></i>
+                          <i class="bar-light w56 h3"></i>
+                        </span>
+                      }
+                      <!-- 6. Rodapé -> Fußzeile: faint lines above + solid dark footer band at bottom -->
+                      @case (5) {
+                        <span class="wf-band-layout wf-band-bottom">
+                          <i class="bar-light w56 h3"></i>
+                          <i class="bar-light w82 h3"></i>
+                          <i class="bar-light w82 h3"></i>
+                          <i class="band-solid"></i>
+                        </span>
+                      }
+                      <!-- 7. Coluna -> Spalten: dark vertical block left + 3 grey lines right -->
+                      @case (6) {
+                        <span class="wf-two-col">
+                          <i class="col-solid-left"></i>
+                          <span class="col-lines-right">
+                            <i class="bar-light w100 h3"></i>
+                            <i class="bar-light w100 h3"></i>
+                            <i class="bar-light w72 h3"></i>
+                          </span>
+                        </span>
+                      }
+                      <!-- 8. Tabela -> Tabelle: full-bleed dark top header + 3x2 grid -->
+                      @case (7) {
+                        <span class="wf-table-full">
+                          <i class="tbl-head"></i>
+                          <span class="tbl-cells">
+                            <b></b><b></b><b></b>
+                            <b></b><b></b><b></b>
+                          </span>
+                        </span>
+                      }
+                      <!-- 9. Produto -> Kennzahlen: full-bleed dark top header + 3x2 grid + icon in bottom-right -->
+                      @case (8) {
+                        <span class="wf-table-full">
+                          <i class="tbl-head"></i>
+                          <span class="tbl-cells">
+                            <b></b><b></b><b></b>
+                            <b></b><b></b>
+                            <b class="tbl-cart-cell">
+                              <svg viewBox="0 0 16 16" fill="none">
+                                <path d="M2.2 3.2h2l1.3 6.2h6.3l1.4-4.4H5" stroke="#4b515e" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="6.3" cy="12.2" r="1.1" fill="#4b515e" />
+                                <circle cx="11" cy="12.2" r="1.1" fill="#4b515e" />
+                              </svg>
+                            </b>
+                          </span>
+                        </span>
+                      }
+                      <!-- 10. Divisor -> Trennlinie: 3 faint lines + dark center rule + 2 faint lines -->
+                      @case (9) {
+                        <span class="wf-inner-pad wf-center-v">
+                          <i class="bar-light w56 h25"></i>
+                          <i class="bar-light w88 h25"></i>
+                          <i class="bar-light w88 h25"></i>
+                          <i class="bar-divider-line"></i>
+                          <i class="bar-light w88 h25"></i>
+                          <i class="bar-light w62 h25"></i>
+                        </span>
+                      }
+                      <!-- 11. Html -> IDML / Code: </> at bottom-left -->
+                      @case (10) {
+                        <span class="wf-code-slash">&lt;/&gt;</span>
+                      }
+                    }
+                  </span>
+                  <span class="tile-caption">{{ def.label }}</span>
                 </button>
               }
             </div>
-          </div>
 
-          <!-- BOTTOM CANVAS TELEMETRY PILL -->
-          <div class="canvas-footer-bar no-print tabular">
-            <span>Algorithmus: <strong>{{ solverResult().algorithmLabel }}</strong> ({{ solverResult().iterations }} Iter. · {{ solverResult().durationMs }} ms)</span>
-            <span>Satzhöhe: <strong>{{ solverResult().usedHeightMm }} / {{ solverResult().maxContentHeightMm }} mm</strong></span>
-            <span>Symmetrie: <strong>{{ solverResult().visualBalancePct }} %</strong></span>
-          </div>
-        </div>
-      </main>
-
-      <!-- RIGHT 352PX TABBED INSPECTOR PANEL (Willy Leal 3-column block grid + Fikri Score Gauge) -->
-      <aside
-        class="inspector-panel no-print"
-        [class.mobile-hidden]="mobilePane() === 'canvas'"
-        aria-label="Dokument- und Regel-Inspektor"
-      >
-        <div class="inspector-header">
-          <h2 class="inspector-title">Dokument-Inspektor</h2>
-          <span class="inspector-sub tabular">{{ blocks().length }} Bausteine · Seed {{ solverSeed() }}</span>
-        </div>
-
-        <!-- UNDERLINE TABS -->
-        <div class="inspector-tabs" role="tablist" aria-label="Inspektor-Bereiche">
-          <button
-            type="button"
-            role="tab"
-            class="insp-tab"
-            [class.insp-tab-active]="activeTab() === 'blocks'"
-            [attr.aria-selected]="activeTab() === 'blocks'"
-            (click)="activeTab.set('blocks')"
-          >
-            Bausteine &amp; KI
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="insp-tab"
-            [class.insp-tab-active]="activeTab() === 'rules'"
-            [attr.aria-selected]="activeTab() === 'rules'"
-            (click)="activeTab.set('rules')"
-          >
-            Regeln &amp; Löser
-            @if (solverResult().hardViolationCount > 0) {
-              <span class="tab-badge-fail tabular">{{ solverResult().hardViolationCount }}</span>
-            }
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="insp-tab"
-            [class.insp-tab-active]="activeTab() === 'export'"
-            [attr.aria-selected]="activeTab() === 'export'"
-            (click)="activeTab.set('export')"
-          >
-            IDML &amp; OIDC
-          </button>
-        </div>
-
-        <div class="inspector-scroll">
-          <!-- ==================== TAB 1: BAUSTEINE & KI-AGENT ==================== -->
-          @if (activeTab() === 'blocks') {
-            <!-- KI-Agenten-Pipeline Brief Synthesizer -->
-            <section class="insp-card">
-              <div class="card-head-row">
-                <span class="card-kicker">KI-AGENTEN-PIPELINE · PROMPTING</span>
-                <span class="micro-pill">3 Stufen</span>
-              </div>
-              <label class="field-label" for="ki-brief-input">Deutscher Satz- &amp; Layoutauftrag</label>
-              <textarea
-                id="ki-brief-input"
-                rows="3"
-                class="brief-textarea"
-                [ngModel]="agentPrompt()"
-                (ngModelChange)="agentPrompt.set($event)"
-              ></textarea>
-
-              <div class="preset-chip-row">
-                <button
-                  type="button"
-                  class="mini-chip"
-                  (click)="applyQuickBriefPreset('Füge ein DIN-Normzitat (6 Spalten) und ein IDML-Datenfeld hinzu; komprimiere auf 14 mm Satzrand.')"
-                >
-                  + Normzitat &amp; IDML-Paar
-                </button>
-                <button
-                  type="button"
-                  class="mini-chip"
-                  (click)="applyQuickBriefPreset('Erhöhe Kontrastziel streng auf AAA (7:1) und setze 5 mm Druckbeschnitt.')"
-                >
-                  Strenger AAA-Druckcheck
-                </button>
-              </div>
-
-              <button type="button" class="secondary-action-btn full-w" (click)="runAgentBrief()">
-                KI-Satzplan synthetisieren &amp; lösen
-              </button>
-
-              @if (lastAgentPlan(); as plan) {
-                <div class="agent-trace" aria-live="polite">
-                  @for (step of plan.steps; track step.stage) {
-                    <div class="trace-step">
-                      <div class="trace-head">
-                        <strong>{{ step.stage }}</strong>
-                        <span class="tabular">{{ step.latencyMs }} ms</span>
-                      </div>
-                      <p>{{ step.summary }}</p>
-                      <code>{{ step.structuredOutput }}</code>
-                    </div>
-                  }
-                </div>
-              }
-            </section>
-
-            <!-- 3-COLUMN SQUARE WIREFRAME BLOCK PICKER (Grounded directly in Willy Leal reference) -->
-            <section class="insp-section">
-              <div class="sec-head-between">
-                <span class="sec-caption">Baustein wählen &amp; einfügen</span>
-                <label class="sr-only" for="block-filter">Bausteine filtern</label>
-                <input
-                  id="block-filter"
-                  type="search"
-                  class="compact-search"
-                  placeholder="Filtern…"
-                  [ngModel]="blockSearchQuery()"
-                  (ngModelChange)="blockSearchQuery.set($event)"
-                />
-              </div>
-
-              <div class="wireframe-grid-3">
-                @for (def of filteredBlockLibrary(); track def.kind) {
-                  <button
-                    type="button"
-                    class="wireframe-tile"
-                    (click)="addBlockFromLibrary(def)"
-                    [title]="def.label + ' (' + def.defaultColSpan + ' Spalten) einfügen'"
-                  >
-                    <div class="wf-preview" aria-hidden="true">
-                      @switch (def.kind) {
-                        @case ('editorial_title') {
-                          <span class="wf-bar wf-bar-dark wf-w80"></span>
-                          <span class="wf-bar wf-w55"></span>
-                        }
-                        @case ('hero_figure') {
-                          <span class="wf-box-img"></span>
-                        }
-                        @case ('data_table') {
-                          <span class="wf-grid-lines"></span>
-                        }
-                        @case ('two_col_body') {
-                          <div class="wf-cols2"><span></span><span></span></div>
-                        }
-                        @case ('info_callout') {
-                          <span class="wf-callout-box"></span>
-                        }
-                        @case ('metric_row') {
-                          <div class="wf-cols3"><span></span><span></span><span></span></div>
-                        }
-                        @case ('idml_slot') {
-                          <span class="wf-code-tag">&lt;/&gt;</span>
-                        }
-                        @default {
-                          <span class="wf-bar wf-w90"></span>
-                          <span class="wf-bar wf-w75"></span>
-                          <span class="wf-bar wf-w60"></span>
-                        }
-                      }
-                    </div>
-                    <span class="wf-label">{{ def.label }}</span>
-                  </button>
-                }
-              </div>
-            </section>
-
-            <!-- SELECTED FRAME GEOMETRY INSPECTOR -->
             @if (selectedFrame(); as sel) {
-              <section class="insp-card">
-                <div class="card-head-row">
-                  <span class="card-kicker">AUSGEWÄHLTER RAHMEN</span>
-                  <span class="micro-pill tabular">{{ sel.colSpan }} / 12 Spalten</span>
-                </div>
-                <div class="sel-frame-title">{{ sel.block.title }}</div>
-                <div class="geom-grid-4 tabular">
-                  <div><span>X</span><strong>{{ sel.xMm }} mm</strong></div>
-                  <div><span>Y</span><strong>{{ sel.yMm }} mm</strong></div>
-                  <div><span>B</span><strong>{{ sel.wMm }} mm</strong></div>
-                  <div><span>H</span><strong>{{ sel.hMm }} mm</strong></div>
-                </div>
-                <div class="frame-btn-row">
-                  <button type="button" class="mini-btn" (click)="toggleSelectedColSpan()">
-                    {{ sel.block.preferredColSpan === 6 ? 'Auf 12 Sp. strecken' : 'Auf 6 Sp. halbieren' }}
-                  </button>
-                  <button type="button" class="mini-btn" aria-label="Nach oben verschieben" (click)="moveSelectedBlock(-1)">↑</button>
-                  <button type="button" class="mini-btn" aria-label="Nach unten verschieben" (click)="moveSelectedBlock(1)">↓</button>
-                  <button type="button" class="mini-btn mini-btn-danger" aria-label="Baustein entfernen" (click)="removeSelectedBlock()">✕</button>
-                </div>
-              </section>
+              <div class="selected-mini-bar tabular">
+                <span>Aktiv: <strong>{{ sel.block.title }}</strong> ({{ sel.colSpan }} Sp.)</span>
+                <button type="button" class="link-danger-btn" (click)="removeSelectedBlock()">Entfernen</button>
+              </div>
             }
           }
 
-          <!-- ==================== TAB 2: REGELN & HEURISTISCHER LÖSER ==================== -->
-          @if (activeTab() === 'rules') {
-            <!-- Semi-Circular Score Gauge Card (Fikri Bloggo sub-reference) -->
-            <section class="insp-card score-gauge-card">
-              <div class="gauge-wrap">
-                <svg class="gauge-svg" viewBox="0 0 140 82" aria-hidden="true">
-                  <path
-                    d="M 14 72 A 56 56 0 0 1 126 72"
-                    fill="none"
-                    stroke="#E2E8F0"
-                    stroke-width="10"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M 14 72 A 56 56 0 0 1 126 72"
-                    fill="none"
-                    [attr.stroke]="solverResult().hardViolationCount === 0 ? '#1D5BD6' : '#D97706'"
-                    stroke-width="10"
-                    stroke-linecap="round"
-                    stroke-dasharray="175.9"
-                    [attr.stroke-dashoffset]="scoreArcDashOffset()"
-                  />
-                </svg>
-                <div class="gauge-readout tabular">
-                  <strong>{{ solverResult().score }}</strong>
-                  <span>von 100</span>
-                </div>
-              </div>
+          <!-- ==================== TAB 2: KONFIGURATIONEN (Solver, Design-Rules, KI-Agent, IDML & OIDC) ==================== -->
+          @if (activeTab() === 'config') {
+            <div class="cfg-subnav" role="group" aria-label="Konfigurationsbereiche">
+              <button
+                type="button"
+                class="cfg-pill"
+                [class.cfg-pill-active]="configSection() === 'solver'"
+                (click)="configSection.set('solver')"
+              >
+                Regeln &amp; Löser
+              </button>
+              <button
+                type="button"
+                class="cfg-pill"
+                [class.cfg-pill-active]="configSection() === 'ki'"
+                (click)="configSection.set('ki')"
+              >
+                KI-Pipeline
+              </button>
+              <button
+                type="button"
+                class="cfg-pill"
+                [class.cfg-pill-active]="configSection() === 'export'"
+                (click)="configSection.set('export')"
+              >
+                IDML &amp; OIDC
+              </button>
+            </div>
 
-              <div class="gauge-delta-row tabular">
+            <!-- SUB-SECTION A: HEURISTIC SOLVER & DESIGN RULES -->
+            @if (configSection() === 'solver') {
+              <div class="cfg-card">
+                <div class="cfg-row-between">
+                  <span class="cfg-kicker">HEURISTISCHER LAYOUT-LÖSER</span>
+                  <span class="tabular cfg-meta">{{ solverResult().durationMs }} ms · Seed {{ solverSeed() }}</span>
+                </div>
+
+                <div class="algo-switch" role="group" aria-label="Layout-Algorithmus wählen">
+                  <button
+                    type="button"
+                    class="algo-btn"
+                    [class.algo-btn-on]="activeAlgorithm() === 'naive_greedy'"
+                    (click)="setAlgorithm('naive_greedy')"
+                  >
+                    Naive Greedy
+                  </button>
+                  <button
+                    type="button"
+                    class="algo-btn"
+                    [class.algo-btn-on]="activeAlgorithm() === 'beam_search'"
+                    (click)="setAlgorithm('beam_search')"
+                  >
+                    Beam (k=4)
+                  </button>
+                  <button
+                    type="button"
+                    class="algo-btn"
+                    [class.algo-btn-on]="activeAlgorithm() === 'simulated_annealing'"
+                    (click)="setAlgorithm('simulated_annealing')"
+                  >
+                    Annealing
+                  </button>
+                </div>
+
+                <!-- Semi-Circular 0-100 Score Gauge -->
+                <div class="gauge-box">
+                  <svg class="gauge-arc" viewBox="0 0 140 82" aria-hidden="true">
+                    <path d="M 14 72 A 56 56 0 0 1 126 72" fill="none" stroke="#dce0e8" stroke-width="10" stroke-linecap="round" />
+                    <path
+                      d="M 14 72 A 56 56 0 0 1 126 72"
+                      fill="none"
+                      [attr.stroke]="solverResult().hardViolationCount === 0 ? '#1f62d1' : '#b45309'"
+                      stroke-width="10"
+                      stroke-linecap="round"
+                      stroke-dasharray="175.9"
+                      [attr.stroke-dashoffset]="scoreArcDashOffset()"
+                    />
+                  </svg>
+                  <div class="gauge-num tabular">
+                    <strong>{{ solverResult().score }}</strong>
+                    <span>von 100</span>
+                  </div>
+                </div>
+
                 @if (solverResult().deltaVsGreedy > 0) {
-                  <span class="delta-badge-pass">
+                  <div class="delta-banner tabular">
                     +{{ solverResult().deltaVsGreedy }} Pkt. gegenüber Naive Greedy ({{ solverResult().baselineGreedyScore }})
-                  </span>
-                } @else {
-                  <span class="delta-badge-neutral">
-                    Baseline Naive Greedy aktiv — Heuristik für Optimierung starten
-                  </span>
+                  </div>
                 }
-              </div>
 
-              <!-- Heuristic Convergence SVG Curve -->
-              <div class="convergence-box">
-                <div class="conv-head tabular">
-                  <span>Konvergenzkurve ({{ solverResult().iterations }} Iter.)</span>
-                  <span>Seed {{ solverResult().seed }}</span>
-                </div>
-                <svg class="conv-svg" viewBox="0 0 260 72" aria-label="Konvergenzverlauf des Heuristik-Lösers">
-                  <line x1="8" [attr.y1]="baselineChartY()" x2="252" [attr.y2]="baselineChartY()" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+                <svg class="conv-chart" viewBox="0 0 260 68" aria-label="Konvergenzkurve">
+                  <line x1="8" [attr.y1]="baselineChartY()" x2="252" [attr.y2]="baselineChartY()" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
                   <polyline
                     fill="none"
-                    stroke="#1D5BD6"
-                    stroke-width="2.2"
+                    stroke="#1f62d1"
+                    stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     [attr.points]="trajectorySvgPoints()"
                   />
                 </svg>
               </div>
-            </section>
 
-            <!-- Rule Violations & 1-Click Auto-Repair -->
-            <section class="insp-card">
-              <div class="card-head-row">
-                <span class="card-kicker">REGEL-AUDIT &amp; AUTO-REPAIR</span>
-                <span class="tabular micro-pill">
-                  {{ solverResult().hardViolationCount }} Hart · {{ solverResult().softViolationCount }} Weich
-                </span>
-              </div>
-
-              @if (solverResult().violations.length === 0) {
-                <div class="all-rules-pass">
-                  <span class="status-dot dot-pass" aria-hidden="true"></span>
-                  <div>
-                    <strong>Alle aktiven DTP- &amp; BITV-Regeln erfüllt</strong>
-                    <p>0 Satzspiegel-Überläufe, ≥ {{ rules().minContrastAa }}:1 Kontrast, ≥ {{ rules().minImageDpi }} DPI, 12-Spalten-Paarung synchron.</p>
-                  </div>
+              <!-- Rule Audit & Auto-Repair -->
+              <div class="cfg-card">
+                <div class="cfg-row-between">
+                  <span class="cfg-kicker">REGEL-AUDIT (BITV 2.0 / ISO)</span>
+                  <span class="tabular cfg-meta">{{ solverResult().violations.length }} Befunde</span>
                 </div>
-              } @else {
-                <div class="violation-list">
+
+                @if (solverResult().violations.length === 0) {
+                  <div class="pass-note">
+                    Alle Design-, Kontrast- (≥ {{ rules().minContrastAa }}:1) und 300-DPI-Druckregeln erfüllt.
+                  </div>
+                } @else {
                   @for (v of solverResult().violations; track v.ruleCode + (v.blockId ?? '')) {
-                    <div class="violation-item">
-                      <div class="viol-top">
-                        <span
-                          class="status-dot"
-                          [class.dot-fail]="v.severity === 'hard'"
-                          [class.dot-warn]="v.severity === 'soft'"
-                          aria-hidden="true"
-                        ></span>
-                        <strong class="viol-code tabular">{{ v.ruleCode }}</strong>
-                        <span class="viol-title">{{ v.title }}</span>
-                        <span class="viol-pen tabular">−{{ v.penalty }}</span>
+                    <div class="viol-card">
+                      <div class="cfg-row-between">
+                        <strong class="tabular">{{ v.ruleCode }} · {{ v.title }}</strong>
+                        <span class="viol-pts tabular">−{{ v.penalty }}</span>
                       </div>
-                      <div class="viol-metrics tabular">
-                        Ist: {{ v.measured }} · Soll: {{ v.target }}
-                      </div>
+                      <span class="viol-detail tabular">Ist: {{ v.measured }} · Soll: {{ v.target }}</span>
                       @if (v.fixKey && v.fixLabel) {
-                        <button type="button" class="repair-btn" (click)="applyRuleFix(v)">
+                        <button type="button" class="autofix-btn" (click)="applyRuleFix(v)">
                           Auto-Repair: {{ v.fixLabel }}
                         </button>
                       }
                     </div>
                   }
-                </div>
-              }
-            </section>
+                }
 
-            <!-- Declarative Design-Rule Controls -->
-            <section class="insp-card">
-              <div class="card-head-row">
-                <span class="card-kicker">DEKLARATIVE DESIGN-REGELN (MM / PT)</span>
-              </div>
-
-              <div class="rule-control-row">
-                <label for="rule-margin">Satzspiegel-Rand (mm)</label>
-                <div class="slider-pair tabular">
+                <div class="slider-group">
+                  <label for="sl-margin">Satzrand ({{ rules().marginSideMm }} mm)</label>
                   <input
-                    id="rule-margin"
+                    id="sl-margin"
                     type="range"
                     min="12"
                     max="24"
-                    step="1"
                     [ngModel]="rules().marginSideMm"
                     (ngModelChange)="updateRuleNumber('marginSideMm', $event)"
                   />
-                  <span>{{ rules().marginSideMm }} mm</span>
                 </div>
-              </div>
 
-              <div class="rule-control-row">
-                <label for="rule-bleed">Druck-Beschnittzugabe (mm)</label>
-                <div class="slider-pair tabular">
+                <div class="slider-group">
+                  <label for="sl-contrast">Min. WCAG-Kontrast ({{ rules().minContrastAa.toFixed(1) }}:1)</label>
                   <input
-                    id="rule-bleed"
-                    type="range"
-                    min="0"
-                    max="6"
-                    step="1"
-                    [ngModel]="rules().bleedMm"
-                    (ngModelChange)="updateRuleNumber('bleedMm', $event)"
-                  />
-                  <span>{{ rules().bleedMm }} mm</span>
-                </div>
-              </div>
-
-              <div class="rule-control-row">
-                <label for="rule-contrast">Min. WCAG-Kontrast</label>
-                <div class="slider-pair tabular">
-                  <input
-                    id="rule-contrast"
+                    id="sl-contrast"
                     type="range"
                     min="3.0"
                     max="7.0"
@@ -959,117 +1245,135 @@
                     [ngModel]="rules().minContrastAa"
                     (ngModelChange)="updateRuleNumber('minContrastAa', $event)"
                   />
-                  <span>{{ rules().minContrastAa.toFixed(1) }}:1</span>
                 </div>
               </div>
+            }
 
-              <label class="checkbox-row">
-                <input
-                  type="checkbox"
-                  [checked]="rules().forbidOrphansWidows"
-                  (change)="toggleForbidOrphans()"
-                />
-                <span>Hurenkinder &amp; Schusterjungen streng verbieten</span>
-              </label>
-            </section>
-          }
+            <!-- SUB-SECTION B: 3-STAGE KI-AGENTEN-PIPELINE -->
+            @if (configSection() === 'ki') {
+              <div class="cfg-card">
+                <div class="cfg-row-between">
+                  <span class="cfg-kicker">KI-AGENTEN-PIPELINE</span>
+                  <span class="cfg-meta">3 Stufen</span>
+                </div>
+                <label class="cfg-label" for="ki-prompt-box">Deutscher Satzauftrag</label>
+                <textarea
+                  id="ki-prompt-box"
+                  rows="3"
+                  class="cfg-textarea"
+                  [ngModel]="agentPrompt()"
+                  (ngModelChange)="agentPrompt.set($event)"
+                ></textarea>
+                <div class="chip-pair">
+                  <button
+                    type="button"
+                    class="cfg-mini-btn"
+                    (click)="applyQuickBriefPreset('Füge ein DIN-Normzitat (6 Spalten) und ein IDML-Datenfeld hinzu; komprimiere auf 14 mm Satzrand.')"
+                  >
+                    + Normzitat &amp; IDML
+                  </button>
+                  <button
+                    type="button"
+                    class="cfg-mini-btn"
+                    (click)="applyQuickBriefPreset('Erhöhe Kontrastziel streng auf AAA (7:1) und setze 5 mm Druckbeschnitt.')"
+                  >
+                    AAA-Druckprüfung
+                  </button>
+                </div>
+                <button type="button" class="gerar-cta-btn full-btn" (click)="runAgentBrief()">
+                  <span>KI-Satzplan synthetisieren</span>
+                </button>
 
-          <!-- ==================== TAB 3: MASCHINELLER EXPORT & OIDC ==================== -->
-          @if (activeTab() === 'export') {
-            <section class="insp-card">
-              <div class="card-head-row">
-                <span class="card-kicker">MASCHINELLE DTP-VERARBEITUNG</span>
-                <span class="micro-pill tabular">pt / mm exakt</span>
+                @if (lastAgentPlan(); as plan) {
+                  <div class="trace-list">
+                    @for (st of plan.steps; track st.stage) {
+                      <div class="trace-item">
+                        <div class="cfg-row-between">
+                          <strong>{{ st.stage }}</strong>
+                          <span class="tabular">{{ st.latencyMs }} ms</span>
+                        </div>
+                        <p>{{ st.summary }}</p>
+                        <code>{{ st.structuredOutput }}</code>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- SUB-SECTION C: INDESIGN IDML-XML, DTP-JSON & OIDC PKCE -->
+            @if (configSection() === 'export') {
+              <div class="cfg-card">
+                <div class="cfg-row-between">
+                  <span class="cfg-kicker">MASCHINELLE DTP-AUSGABE</span>
+                  <span class="cfg-meta tabular">pt / mm</span>
+                </div>
+
+                <div class="algo-switch" role="group" aria-label="Exportformat">
+                  <button
+                    type="button"
+                    class="algo-btn"
+                    [class.algo-btn-on]="exportFormat() === 'idml'"
+                    (click)="exportFormat.set('idml')"
+                  >
+                    InDesign IDML-XML
+                  </button>
+                  <button
+                    type="button"
+                    class="algo-btn"
+                    [class.algo-btn-on]="exportFormat() === 'json'"
+                    (click)="exportFormat.set('json')"
+                  >
+                    Canonical DTP-JSON
+                  </button>
+                </div>
+
+                <pre class="export-code tabular" tabindex="0" aria-label="Export-Quellcode">{{ exportedCodePreview() }}</pre>
+
+                <div class="chip-pair">
+                  <button type="button" class="gerar-cta-btn flex-grow" (click)="downloadExportFile()">
+                    <span>{{ exportFormat() === 'idml' ? '.idml.xml laden' : '.dtp.json laden' }}</span>
+                  </button>
+                  <button type="button" class="cfg-mini-btn" (click)="copyExportToClipboard()">Kopieren</button>
+                </div>
+
+                @if (copyFeedback(); as fb) {
+                  <span class="copy-ok" role="status">{{ fb }}</span>
+                }
               </div>
 
-              <div class="segmented-control full-seg" role="group" aria-label="Exportformat wählen">
-                <button
-                  type="button"
-                  class="seg-btn"
-                  [class.seg-btn-active]="exportFormat() === 'idml'"
-                  (click)="exportFormat.set('idml')"
-                >
-                  InDesign IDML-XML
-                </button>
-                <button
-                  type="button"
-                  class="seg-btn"
-                  [class.seg-btn-active]="exportFormat() === 'json'"
-                  (click)="exportFormat.set('json')"
-                >
-                  Canonical DTP-JSON
-                </button>
-              </div>
-
-              <pre class="code-preview tabular" tabindex="0" aria-label="Export-Vorschau">{{ exportedCodePreview() }}</pre>
-
-              <div class="export-actions-row">
-                <button type="button" class="primary-cta-btn flex-1" (click)="downloadExportFile()">
-                  {{ exportFormat() === 'idml' ? '.idml.xml laden' : '.dtp.json laden' }}
-                </button>
-                <button type="button" class="secondary-action-btn" (click)="copyExportToClipboard()">
-                  Kopieren
-                </button>
-                <button type="button" class="secondary-action-btn" (click)="triggerPrintPdf()">
-                  A4-PDF
-                </button>
-              </div>
-
-              @if (copyFeedback(); as msg) {
-                <div class="copy-toast" role="status">{{ msg }}</div>
+              @if (oidcSession(); as oidc) {
+                <div class="cfg-card">
+                  <div class="cfg-row-between">
+                    <span class="cfg-kicker">OAUTH 2.0 / OIDC · PKCE ({{ oidc.pkceMethod }})</span>
+                    <span class="cfg-meta">{{ oidc.roles[0] }}</span>
+                  </div>
+                  <div class="algo-switch" role="group" aria-label="OIDC-Rolle">
+                    <button
+                      type="button"
+                      class="algo-btn"
+                      [class.algo-btn-on]="oidc.roles[0] === 'dtp_engineer'"
+                      (click)="switchOidcRole('dtp_engineer')"
+                    >
+                      DTP-Engineer
+                    </button>
+                    <button
+                      type="button"
+                      class="algo-btn"
+                      [class.algo-btn-on]="oidc.roles[0] === 'publikations_pruefer'"
+                      (click)="switchOidcRole('publikations_pruefer')"
+                    >
+                      Prüfer
+                    </button>
+                  </div>
+                  <div class="oidc-kv tabular">
+                    <span>PKCE S256 Challenge:</span>
+                    <code>{{ oidc.codeChallengeS256 }}</code>
+                    <span>Backend-Seam:</span>
+                    <code>NestJS (:4100) + FastAPI (:8100) + PostgreSQL</code>
+                  </div>
+                </div>
               }
-            </section>
-
-            <!-- OAuth 2.0 / OIDC (PKCE S256) & Microservice Architecture Contract -->
-            @if (oidcSession(); as oidc) {
-              <section class="insp-card">
-                <div class="card-head-row">
-                  <span class="card-kicker">OAUTH 2.0 / OIDC · PKCE (S256)</span>
-                  <span class="micro-pill">RBAC aktiv</span>
-                </div>
-
-                <div class="segmented-control full-seg" role="group" aria-label="OIDC-Rolle testen">
-                  <button
-                    type="button"
-                    class="seg-btn"
-                    [class.seg-btn-active]="oidc.roles[0] === 'dtp_engineer'"
-                    (click)="switchOidcRole('dtp_engineer')"
-                  >
-                    Rolle: DTP-Engineer
-                  </button>
-                  <button
-                    type="button"
-                    class="seg-btn"
-                    [class.seg-btn-active]="oidc.roles[0] === 'publikations_pruefer'"
-                    (click)="switchOidcRole('publikations_pruefer')"
-                  >
-                    Rolle: Prüfer
-                  </button>
-                </div>
-
-                <dl class="kv-list tabular">
-                  <div>
-                    <dt>Issuer</dt>
-                    <dd>{{ oidc.issuer }}</dd>
-                  </div>
-                  <div>
-                    <dt>PKCE S256 Challenge</dt>
-                    <dd class="mono-wrap">{{ oidc.codeChallengeS256 }}</dd>
-                  </div>
-                  <div>
-                    <dt>Scopes</dt>
-                    <dd>{{ oidc.scope }}</dd>
-                  </div>
-                </dl>
-
-                <div class="service-contract-box tabular">
-                  <div class="contract-title">Microservice-Schnittstellen (Backend-Seam)</div>
-                  <div class="contract-row"><span>NestJS Gateway</span><code>POST /oauth/token · /api/v1/projects</code></div>
-                  <div class="contract-row"><span>FastAPI Solver</span><code>POST /api/v1/solver/optimize</code></div>
-                  <div class="contract-row"><span>KI-Pipeline</span><code>POST /api/v1/agent/plan</code></div>
-                  <div class="contract-row"><span>PostgreSQL ORM</span><code>Prisma + SQLAlchemy 2.0</code></div>
-                </div>
-              </section>
             }
           }
         </div>
@@ -1077,23 +1381,23 @@
     </div>
   </div>
 
-  <!-- CTRL+K QUICK SCENARIO & ACTION COMMAND MODAL -->
+  <!-- CTRL+K SCENARIO & COMMAND MODAL -->
   @if (commandModalOpen()) {
-    <div class="modal-backdrop no-print" (click)="commandModalOpen.set(false)">
+    <div class="modal-mask no-print" (click)="commandModalOpen.set(false)">
       <div
-        class="cmd-modal"
+        class="modal-box"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="cmd-modal-title"
+        aria-labelledby="modal-heading"
         (click)="$event.stopPropagation()"
       >
-        <div class="cmd-modal-head">
-          <strong id="cmd-modal-title">Schnellbefehle &amp; DTP-Prüfvorlagen</strong>
-          <button type="button" class="mini-btn" aria-label="Schließen" (click)="commandModalOpen.set(false)">Esc</button>
+        <div class="modal-head">
+          <strong id="modal-heading">Publikationsvorlagen &amp; Prüfszenarien</strong>
+          <button type="button" class="cfg-mini-btn" (click)="commandModalOpen.set(false)">Esc</button>
         </div>
-        <div class="cmd-modal-list">
+        <div class="modal-list">
           @for (sc of scenarios; track sc.id) {
-            <button type="button" class="cmd-item" (click)="loadScenario(sc.id)">
+            <button type="button" class="modal-row" (click)="loadScenario(sc.id)">
               <div>
                 <strong>{{ sc.sector }} — {{ sc.title }}</strong>
                 <span>{{ sc.subtitle }}</span>
@@ -1101,13 +1405,6 @@
               <code class="tabular">{{ sc.documentCode }}</code>
             </button>
           }
-          <button type="button" class="cmd-item" (click)="optimizeWithHeuristic(); commandModalOpen.set(false)">
-            <div>
-              <strong>Simulated Annealing Heuristik ausführen</strong>
-              <span>160 deterministische Iterationen auf 12-Spalten-Satzspiegel</span>
-            </div>
-            <code>Solver</code>
-          </button>
         </div>
       </div>
     </div>

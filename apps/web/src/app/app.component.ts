@@ -3,6 +3,7 @@ import { Component, HostListener, OnInit, computed, inject, signal } from '@angu
 import { FormsModule } from '@angular/forms';
 import {
   AgentBriefPlanResponse,
+  ConfigSectionId,
   DesignRuleSet,
   DtpBlockDefinition,
   DtpContentBlock,
@@ -28,13 +29,11 @@ export class AppComponent implements OnInit {
 
   readonly scenarios = this.api.scenarios;
   readonly blockLibrary = this.api.blockLibrary;
-  readonly rulerTicksX = [0, 30, 60, 90, 120, 150, 180, 210];
-  readonly rulerTicksY = [0, 40, 80, 120, 160, 200, 240, 280];
   readonly twelveCols = Array.from({ length: 12 }, (_, i) => i + 1);
 
   // Core document & solver state (Signals)
   readonly activeScenarioId = signal<string>(this.scenarios[0].id);
-  readonly documentTitle = signal<string>(this.scenarios[0].title);
+  readonly documentTitle = signal<string>('Hochschul-Satzrichtlinie 2027');
   readonly documentCode = signal<string>(this.scenarios[0].documentCode);
   readonly documentSector = signal<PresetScenario['sector']>(this.scenarios[0].sector);
   readonly rules = signal<DesignRuleSet>({ ...this.scenarios[0].rules });
@@ -42,22 +41,28 @@ export class AppComponent implements OnInit {
 
   readonly activeAlgorithm = signal<SolverAlgorithmId>('simulated_annealing');
   readonly solverSeed = signal<number>(2027);
+  readonly historyStack = signal<DtpContentBlock[][]>([]);
+  readonly redoStack = signal<DtpContentBlock[][]>([]);
 
-  // Inspector & responsive navigation state
-  readonly activeTab = signal<InspectorTabId>('blocks');
+  // Inspector 2-tab parity with Willy Leal ('options' = Opções, 'config' = Configurações)
+  readonly activeTab = signal<InspectorTabId>('options');
+  readonly configSection = signal<ConfigSectionId>('solver');
   readonly mobilePane = signal<MobileWorkspacePane>('canvas');
-  readonly selectedBlockId = signal<string | null>('blk-h1');
-  readonly blockSearchQuery = signal<string>('');
+  readonly selectedBlockId = signal<string | null>(null);
   readonly commandModalOpen = signal<boolean>(false);
 
-  // DTP Canvas overlay toggles
-  readonly showGrid12 = signal<boolean>(true);
+  // Formatting ribbon state & DTP guides (clean editorial view by default, toggleable 12-col guides)
+  readonly selectedStylePreset = signal<string>('Titel');
+  readonly selectedFontFamily = signal<string>('Georgia / Inter');
+  readonly selectedFontSizePt = signal<string>('14');
+  readonly textAlignMode = signal<'left' | 'center' | 'right' | 'justify'>('left');
+  readonly boldActive = signal<boolean>(false);
+  readonly italicActive = signal<boolean>(false);
+  readonly underlineActive = signal<boolean>(false);
+
+  readonly showDtpGuides = signal<boolean>(false);
   readonly showBaseline4pt = signal<boolean>(false);
-  readonly showBleed3mm = signal<boolean>(true);
   readonly showReadingOrder = signal<boolean>(false);
-  readonly showViolationHeatmap = signal<boolean>(true);
-  readonly previewCleanMode = signal<boolean>(false);
-  readonly zoomPct = signal<number>(100);
 
   // KI-Agenten-Pipeline state
   readonly agentPrompt = signal<string>(
@@ -70,16 +75,29 @@ export class AppComponent implements OnInit {
   readonly copyFeedback = signal<string | null>(null);
   readonly oidcSession = signal<OidcSessionState | null>(null);
 
-  // Computed live solver output
+  // Live heuristic solver evaluation
   readonly solverResult = computed(() =>
     this.api.runSolver(this.blocks(), this.rules(), this.activeAlgorithm(), this.solverSeed())
   );
 
-  readonly filteredBlockLibrary = computed(() => {
-    const q = this.blockSearchQuery().trim().toLowerCase();
-    if (!q) return this.blockLibrary;
-    return this.blockLibrary.filter(
-      (b) => b.label.toLowerCase().includes(q) || b.shortTag.toLowerCase().includes(q)
+  readonly heroFrame = computed(() =>
+    this.solverResult().frames.find((f) => f.block.kind === 'hero_figure') ?? null
+  );
+
+  readonly titleFrame = computed(() =>
+    this.solverResult().frames.find((f) => f.block.kind === 'editorial_title') ?? null
+  );
+
+  readonly leadFrame = computed(() =>
+    this.solverResult().frames.find((f) => f.block.kind === 'lead_paragraph') ?? null
+  );
+
+  readonly supplementaryFrames = computed(() => {
+    const heroId = this.heroFrame()?.block.id;
+    const titleId = this.titleFrame()?.block.id;
+    const leadId = this.leadFrame()?.block.id;
+    return this.solverResult().frames.filter(
+      (f) => f.block.id !== heroId && f.block.id !== titleId && f.block.id !== leadId
     );
   });
 
@@ -89,14 +107,12 @@ export class AppComponent implements OnInit {
     return this.solverResult().frames.find((f) => f.block.id === id) ?? null;
   });
 
-  // Semi-circular gauge dashoffset (arc length = 175.9)
   readonly scoreArcDashOffset = computed(() => {
     const score = this.solverResult().score;
     const circumference = 175.9;
     return Number((circumference * (1 - score / 100)).toFixed(2));
   });
 
-  // SVG polyline points for heuristic convergence chart (viewBox 260 x 72)
   readonly trajectorySvgPoints = computed(() => {
     const pts = this.solverResult().trajectory;
     if (pts.length === 0) return '8,58 252,58';
@@ -141,35 +157,66 @@ export class AppComponent implements OnInit {
   loadScenario(scenarioId: string): void {
     const found = this.scenarios.find((s) => s.id === scenarioId);
     if (!found) return;
+    this.pushUndoSnapshot();
     this.activeScenarioId.set(found.id);
-    this.documentTitle.set(found.title);
+    this.documentTitle.set(
+      found.id === 'uni-leipzig-ki' ? 'Hochschul-Satzrichtlinie 2027' : found.title
+    );
     this.documentCode.set(found.documentCode);
     this.documentSector.set(found.sector);
     this.rules.set({ ...found.rules });
     this.blocks.set(this.cloneBlocks(found.blocks));
-    this.selectedBlockId.set(found.blocks[1]?.id ?? found.blocks[0]?.id ?? null);
+    this.selectedBlockId.set(null);
     this.lastAgentPlan.set(null);
-    // Start Behörde stress-test in Naive Greedy so user sees violations & +30pt jump on Optimize!
     if (found.id === 'behoerde-merkblatt-audit') {
       this.activeAlgorithm.set('naive_greedy');
-      this.activeTab.set('rules');
+      this.activeTab.set('config');
+      this.configSection.set('solver');
+      this.showDtpGuides.set(true);
     } else {
       this.activeAlgorithm.set('simulated_annealing');
     }
     this.commandModalOpen.set(false);
   }
 
+  cycleScenario(): void {
+    const idx = this.scenarios.findIndex((s) => s.id === this.activeScenarioId());
+    const next = this.scenarios[(idx + 1) % this.scenarios.length];
+    this.loadScenario(next.id);
+  }
+
+  resetCurrentScenario(): void {
+    this.loadScenario(this.activeScenarioId());
+    this.activeTab.set('options');
+    this.showDtpGuides.set(false);
+  }
+
   setAlgorithm(algo: SolverAlgorithmId): void {
     this.activeAlgorithm.set(algo);
   }
 
-  optimizeWithHeuristic(): void {
+  optimizeAndOpenSolver(): void {
     this.activeAlgorithm.set('simulated_annealing');
     this.solverSeed.update((s) => s + 1);
-    this.activeTab.set('rules');
+    this.activeTab.set('config');
+    this.configSection.set('solver');
+    this.mobilePane.set('config');
+  }
+
+  openCodeExport(): void {
+    this.activeTab.set('config');
+    this.configSection.set('export');
+    this.mobilePane.set('config');
+  }
+
+  openKiSection(): void {
+    this.activeTab.set('config');
+    this.configSection.set('ki');
+    this.mobilePane.set('config');
   }
 
   addBlockFromLibrary(def: DtpBlockDefinition): void {
+    this.pushUndoSnapshot();
     const current = this.blocks().slice();
     const created = this.api.createBlockFromDefinition(def, current.length + 1);
     const footerIdx = current.findIndex((b) => b.kind === 'imprint_footer');
@@ -182,44 +229,46 @@ export class AppComponent implements OnInit {
     this.selectedBlockId.set(created.id);
   }
 
+  quickInsertParagraphBlock(): void {
+    const parDef = this.blockLibrary.find((d) => d.kind === 'lead_paragraph') ?? this.blockLibrary[2];
+    this.addBlockFromLibrary(parDef);
+  }
+
+  undo(): void {
+    const hist = this.historyStack();
+    if (hist.length === 0) return;
+    const prev = hist[hist.length - 1];
+    this.redoStack.update((r) => [...r, this.cloneBlocks(this.blocks())]);
+    this.historyStack.set(hist.slice(0, -1));
+    this.blocks.set(prev);
+  }
+
+  redo(): void {
+    const rd = this.redoStack();
+    if (rd.length === 0) return;
+    const next = rd[rd.length - 1];
+    this.historyStack.update((h) => [...h, this.cloneBlocks(this.blocks())]);
+    this.redoStack.set(rd.slice(0, -1));
+    this.blocks.set(next);
+  }
+
   selectFrame(blockId: string, ev?: Event): void {
     ev?.stopPropagation();
-    this.selectedBlockId.set(blockId);
-  }
-
-  toggleSelectedColSpan(): void {
-    const sel = this.selectedFrame();
-    if (!sel) return;
-    const nextSpan: 6 | 12 = sel.block.preferredColSpan === 6 ? 12 : 6;
-    this.blocks.update((list) =>
-      list.map((b) => (b.id === sel.block.id ? { ...b, preferredColSpan: nextSpan } : b))
-    );
-  }
-
-  moveSelectedBlock(delta: -1 | 1): void {
-    const selId = this.selectedBlockId();
-    if (!selId) return;
-    const list = this.blocks().slice();
-    const idx = list.findIndex((b) => b.id === selId);
-    const targetIdx = idx + delta;
-    if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
-    const tmp = list[idx];
-    list[idx] = list[targetIdx];
-    list[targetIdx] = tmp;
-    this.blocks.set(list);
+    this.selectedBlockId.update((cur) => (cur === blockId ? null : blockId));
   }
 
   removeSelectedBlock(): void {
     const selId = this.selectedBlockId();
-    if (!selId || this.blocks().length <= 3) return;
-    const next = this.blocks().filter((b) => b.id !== selId);
-    this.blocks.set(next);
-    this.selectedBlockId.set(next[0]?.id ?? null);
+    if (!selId || this.blocks().length <= 4) return;
+    this.pushUndoSnapshot();
+    this.blocks.update((list) => list.filter((b) => b.id !== selId));
+    this.selectedBlockId.set(null);
   }
 
   runAgentBrief(): void {
     const text = this.agentPrompt().trim();
     if (!text) return;
+    this.pushUndoSnapshot();
     const out = this.api.synthesizeFromGermanBrief(text, this.blocks(), this.rules());
     this.blocks.set(out.blocks);
     this.rules.set(out.rules);
@@ -278,12 +327,7 @@ export class AppComponent implements OnInit {
     const parsed = Number(value);
     if (Number.isNaN(parsed)) return;
     if (field === 'marginSideMm') {
-      this.rules.update((r) => ({
-        ...r,
-        marginSideMm: parsed,
-        marginTopMm: parsed,
-        marginBottomMm: parsed,
-      }));
+      this.rules.update((r) => ({ ...r, marginSideMm: parsed, marginTopMm: parsed, marginBottomMm: parsed }));
     } else if (field === 'bleedMm') {
       this.rules.update((r) => ({ ...r, bleedMm: parsed }));
     } else if (field === 'minContrastAa') {
@@ -293,10 +337,6 @@ export class AppComponent implements OnInit {
 
   toggleForbidOrphans(): void {
     this.rules.update((r) => ({ ...r, forbidOrphansWidows: !r.forbidOrphansWidows }));
-  }
-
-  stepZoom(delta: number): void {
-    this.zoomPct.update((z) => Math.max(75, Math.min(125, z + delta)));
   }
 
   async switchOidcRole(role: 'dtp_engineer' | 'publikations_pruefer'): Promise<void> {
@@ -331,28 +371,9 @@ export class AppComponent implements OnInit {
     window.print();
   }
 
-  // Exact percentage helpers mapping 210 x 297 mm ISO A4 onto responsive CSS percentages
-  mmToPctX(mm: number): string {
-    return ((mm / 210) * 100).toFixed(3) + '%';
-  }
-
-  mmToPctY(mm: number): string {
-    return ((mm / 297) * 100).toFixed(3) + '%';
-  }
-
-  colGuideLeftPct(colIndex1Based: number): string {
-    const r = this.rules();
-    const contentW = 210 - r.marginSideMm * 2;
-    const colW = (contentW - r.gutterMm * 11) / 12;
-    const xMm = r.marginSideMm + (colIndex1Based - 1) * (colW + r.gutterMm);
-    return this.mmToPctX(xMm);
-  }
-
-  colGuideWidthPct(): string {
-    const r = this.rules();
-    const contentW = 210 - r.marginSideMm * 2;
-    const colW = (contentW - r.gutterMm * 11) / 12;
-    return this.mmToPctX(colW);
+  private pushUndoSnapshot(): void {
+    this.historyStack.update((h) => [...h.slice(-12), this.cloneBlocks(this.blocks())]);
+    this.redoStack.set([]);
   }
 
   private scoreToChartY(score: number): number {

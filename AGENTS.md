@@ -16,6 +16,7 @@ Downstream models integrating backend APIs, Docker, or CI/CD **MUST NOT** modify
 
 - `DESIGN.md`
 - `references/measurements.json` and `references/*.png`
+- `apps/web/public/hero-editorial.jpg`, `apps/web/public/avatar-divo.jpg`, and `apps/web/public/fonts/*.woff2`
 - `apps/web/src/styles.css`
 - `apps/web/src/app/app.component.html`
 - `apps/web/src/app/app.component.css`
@@ -30,7 +31,7 @@ When wiring live `NestJS` (`:4100`) and `FastAPI` (`:8100`) services:
 ## 3. Required Verification Gates Before Any Commit
 
 1. `npx ng build --configuration production` inside `apps/web` passes with 0 errors.
-2. Visual & structural audit (`node visual-tests/verify-regelsatz-ui.mjs`) passes across `1440×900`, `1024×900`, `859×1180`, `861×1180`, and `390×844` with:
+2. Visual & structural audit (`node visual-tests/verify-regelsatz-ui.mjs`) passes across `1440×900`, `1180×900`, `1179×900`, `861×1180`, `859×1180`, and `390×844` with:
    - `0` horizontal overflows
    - `0` Axe WCAG 2.2 AA violations
    - `0` generic AI slop flags (`designlang slop` score `0` / `distinct`)

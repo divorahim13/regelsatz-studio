@@ -1,61 +1,66 @@
 ---
 site: "RegelSatz Studio"
 url: "http://127.0.0.1:4200"
-generated_at: "2026-12-18T00:59:00.000Z"
-generator: "designlang@13.4.1 + verified-reference-contract"
+generated_at: "2026-12-18T01:44:00.000Z"
+generator: "designlang@13.4.1 + verified-reference-contract-v1.1"
 intent: app
 material: flat
 tokens:
   colors:
-    primary: "#1d5bd6"
-    accent: "#d95409"
-    background: "#f2f3f5"
+    primary: "#1f62d1"
+    accent: "#f0640a"
+    background: "#eef0f4"
     surface: "#ffffff"
-    panel: "#f8fafc"
-    foreground: "#17191a"
-    muted: "#5c6470"
-    border: "#e2e6ec"
+    panel: "#eceef2"
+    tier1: "#dfe2e9"
+    tier2: "#eceef3"
+    tier3: "#f3f4f7"
+    foreground: "#1a1d24"
+    muted: "#666e7e"
+    border: "#d6dae2"
+    tile_border: "#c8ced8"
     success: "#15803d"
     warning: "#b45309"
-    danger: "#dc2626"
+    danger: "#b91c1c"
   typography:
     sans: "Inter"
     serif: "Georgia"
-    mono: "JetBrains Mono"
+    mono: "Cascadia Mono"
     base: 13
   spacing:
     base: 4
-    scale: "[4, 6, 8, 10, 12, 16, 20, 24, 32, 40]"
+    scale: "[4, 6, 8, 10, 12, 14, 16, 22, 32, 56]"
   radii:
     xs: 4
     sm: 6
-    md: 8
+    md: 10
+    full: 999
 ---
 
-# RegelSatz Studio — Locked Design Contract (`DESIGN.md`)
+# RegelSatz Studio — Locked Design Contract (`DESIGN.md` v1.1)
 
-## 1. Provenance & Reference Partition (Anti-Slop Grounding)
+## 1. Provenance & Reference Partition (1:1 Full-Res 2400px Grounding)
 
-Every visual token and spatial decision in **RegelSatz Studio** traces to a single authoritative reference per region (zero ungrounded decoration):
+Every visual token and spatial decision in **RegelSatz Studio** traces to a single authoritative reference per region (zero ungrounded decoration, zero AI slop):
 
-1. **Primary Workspace Shell, Top Ribbon, A4 Paper Stage & 3-Column Block Picker (`ACUAN UTAMA SHELL`):**
-   - **Source:** Willy Leal — *Document Builder para CRM • B2B • SaaS* (`https://dribbble.com/shots/26062983-Document-Builder-para-CRM-B2B-SaaS`, saved in `references/ref-shell-document-builder.png`).
-   - **Adopted invariants:**
-     - `52px` slim left tool rail (`#f8fafc`) with **one** active burnt-orange square tool button (`#ea580c`, `34×34px`, `8px` radius — intentional asymmetry, never duplicated on other icons).
-     - Three-tier top chrome:
-       1. `44px` Application Header (`#f3f4f6`, `1px solid #e2e6ec` bottom rule): `< Hochschul-Publikationen` breadcrumb left, centered `⌘K` search pill (`280px`), OIDC session & utility icons right.
-       2. `46px` Document Action Bar (`#ffffff`, `1px solid #e2e6ec`): Document title + SHA-256 status pill left; preview toggle, audit toggle, and royal-blue primary CTA (`#2563eb`, `6px` radius) right.
-       3. `40px` Precision Formatting & DTP Overlay Ribbon (`#ffffff`, `1px solid #e2e6ec`): Solver selector (`Naive Greedy` | `Beam Search` | `Simulated Annealing`), `mm` overlay toggles (`12-Spalten`, `Grundlinie 4pt`, `3mm Beschnitt`, `Lesefluss`, `Heatmap`), and zoom stepper (`75%–125%`).
-     - Center pasteboard (`#eef0f4` with subtle `1px` drafting dot-grid) framing a true **ISO A4 (`210 × 297 mm` aspect `1 : 1.4142`)** pure-white `#ffffff` sheet with `mm` rulers and dashed `#2563eb` active frame/drop-slot guides.
-     - Right `352px` Inspector (`#f8fafc`, `1px solid #e2e6ec` left rule) with crisp underline tabs and a **3-column square wireframe block picker** (`Titel`, `Absatz`, `Infobox`, `Bild 300 DPI`, `Kopfzeile`, `Fußzeile`, `2-Spalten`, `Tabelle`, `Kennzahl`, `Trennlinie`, `Zitat`, `IDML-Frame`).
+1. **Primary Workspace Shell, Collinear Rail/Top Bars, Flush Editorial Paper & 11-Tile Editor (`ACUAN UTAMA SHELL`):**
+   - **Source:** Willy Leal — *Document Builder para CRM • B2B • SaaS* (`https://dribbble.com/shots/26062983-Document-Builder-para-CRM-B2B-SaaS`, full-resolution `2400×1350` & `2048×1152` slides saved in `references/slide1_full_2400.png`, `references/slide2_closeup.png`, and `references/slide3_panel_zoom.png`).
+   - **Adopted 1:1 structural invariants:**
+     - **`64px` pure-white (`#ffffff`) left navigation rail**: Top 5 icons sit inside architectural bordered cells (`56px`, `54px`, `52px`, `52px`, `52px` with `1px solid #e9ecf1` bottom rules) whose first three horizontal borders run **collinearly** into Tier 1, Tier 2, and Tier 3 bottom borders; Position #3 is a **`40×40px` solid orange circle (`border-radius: 50%`, `#f0640a`)** with white coin/seal glyph; followed by 5 un-bordered icons + 2 bottom utility icons (`?` speech-bubble and `⚙` gear) = 12 icons total.
+     - **Three-tier top chrome + Architectural T-Junction below Tier 2:**
+       1. `56px` Full-Width Silver-Slate App Header (`#dfe2e9`, `1px solid #d6dae2` bottom rule): `< Publikationsauftrag` breadcrumb left, centered `380px` full-pill search (`#e9ecf1` with `#d7dbe4` `Ctrl + K` capsule), 5 monochrome utility icons + `30×30px` circular portrait photo avatar right.
+       2. `54px` Full-Width Document Bar (`#eceef3`, `1px solid #d6dae2`): Page icon + bold document title left; eye preview toggle, scenario switcher, solid blue primary CTA (`#1f62d1`, `36px` height, `6px` radius), and `✕` reset button right.
+       3. **T-Junction Split below Tier 2:** On the left, the `52px` Borderless Formatting Ribbon (`#f3f4f7`) spans *only* above the document canvas (`[+ ↺ ↻ | Titel ⌄ | Schriftart ⌄ | 14 ⌄ | droplet A̲ B I U align×4 list×2 link </>]`), while on the right, the **`336px` `Dokument-Editor` panel (`#eceef2`)** rises directly up to Tier 2's bottom border.
+     - **Smooth Matte Pasteboard (`#eef0f4`, zero polka-dots) + Flush White Paper (`#ffffff`, `max-width: 756px`, `56px` side padding):** Starts `0px` flush beneath Tier 3's bottom border with a flush wide (`2.64:1`) photorealistic editorial hero banner (`/hero-editorial.jpg`), bold `35px` Georgia Serif headline, crisp `14px` body lead paragraph, and the signature `Hier ablegen` soft-blue horizontal drop line + pill + floating drag-preview mini-card (`78×90px`) with white gloved grabbing hand & solid blue `+` badge.
+     - **Right `336px` `Dokument-Editor` (`#eceef2`):** Exact **2 full-half underline tabs** (`✎ Optionen` | `⚙ Konfigurationen`), subtitle `Auswählen und einfügen`, and **exact `3×3 + 2` = 11 wireframe rounded-rectangle tiles** (`Variablen`, `Titel`, `Absatz`, `Abbildung`, `Kopfzeile`, `Fußzeile`, `Spalten`, `Tabelle`, `Kennzahlen`, `Trennlinie`, `IDML / Code`) with captions outside & below each tile (leaving slot 12 intentionally blank). All DTP Solver / Score Gauge / Convergence / KI-Agenten-Pipeline / IDML-XML / OIDC PKCE tools reside cleanly in Tab 2 (`Konfigurationen`).
 
 2. **Surface Material, Hairline Rules & Swiss Typographic Discipline (`ACUAN UTAMA TOKEN`):**
    - **Source:** Obys — *Design Education Series®* (`https://des.obys.agency`, Awwwards SOTD 7.59 + Developer Award 7.58, extracted via `designlang@13.4.1`, saved in `references/ref-tokens-des-obys.png`).
-   - **Adopted invariants:** Flat material (`#f2f2f2`–`#f2f3f5` studio neutral, `#17191a` primary ink at `>15:1` AAA contrast, `1px` crisp structural hairlines, `6–8px` restrained radii, canonical **12-column page grid**).
+   - **Adopted invariants:** Flat material, high-contrast editorial ink (`#1a1d24`, `>16:1` AAA on `#ffffff`), `1px` crisp structural hairlines, restrained `6–10px` radii, and toggleable canonical **12-column DIN A4 page grid**.
 
-3. **Heuristic Score Gauge & Rule-Audit Row Anatomy (`SUB-ACUAN PANEL SKOR`):**
+3. **Heuristic Score Gauge & Rule-Audit Row Anatomy (`SUB-ACUAN PANEL SKOR` — Tab 2 `Konfigurationen`):**
    - **Source:** Fikri Studio — *Bloggo Scoring UI* (`https://dribbble.com/shots/27023994-Bloggo-Article-Detail-with-Scoring-for-SaaS-Blog-AI-Platform`).
-   - **Adopted invariants:** Semi-circular `0–100` compliance score arc, signed delta readout (`+31 Pkt. gegenüber Naive Greedy`), and right-aligned tabular violation counters with semantic status dots.
+   - **Adopted invariants:** Semi-circular `0–100` compliance score arc, signed delta readout gegenüber `Naive Greedy`, convergence sparkline, and tabular rule-violation counters.
 
 ---
 
@@ -63,62 +68,44 @@ Every visual token and spatial decision in **RegelSatz Studio** traces to a sing
 
 | Token | Hex | Role | Contrast vs Surface |
 |---|---|---|---|
-| `--rs-bg-canvas` | `#eef0f4` | Center drafting pasteboard around A4 paper | — |
-| `--rs-bg-chrome` | `#f3f4f6` | Top application bar & neutral subtle fills | — |
-| `--rs-bg-panel` | `#f8fafc` | Left `52px` rail & Right `352px` inspector | — |
-| `--rs-bg-paper` | `#ffffff` | A4 print sheet, document bar, formatting ribbon, cards | — |
-| `--rs-ink-primary` | `#17191a` | Primary UI & editorial ink | `17.6:1` (AAA) on `#ffffff` |
-| `--rs-ink-secondary` | `#475467` | Labels, secondary descriptions, toolbar icons | `7.5:1` (AAA) on `#ffffff` |
-| `--rs-ink-muted` | `#667085` | Micro-mono rulers & inactive metadata (min 11px bold / 12px) | `4.9:1` (AA) on `#ffffff` |
-| `--rs-border-hairline` | `#e2e6ec` | 1px pane & card dividers | — |
-| `--rs-border-strong` | `#cbd5e1` | Active input borders & A4 sheet edge | — |
-| `--rs-primary` | `#2563eb` | Primary CTA (`Optimieren`), active tab underline, selection frame | `5.17:1` (AA) with `#ffffff` text |
-| `--rs-primary-hover` | `#1d4ed8` | Primary CTA hover | `6.70:1` (AA) with `#ffffff` text |
-| `--rs-rail-accent` | `#ea580c` | Single active left-rail tool square (Willy Leal signature) | `3.56:1` icon container (`#c2410c` `5.18:1` for text) |
-| `--rs-dtp-bleed` | `#e11d48` | 3mm print bleed guide line (ISO DTP magenta/crimson) | — |
-| `--rs-dtp-grid` | `#3b82f6` | 12-column translucent DTP guide columns (`rgba(59,130,246,0.08)`) | — |
-| `--rs-status-pass` | `#15803d` | Passed design rule (`≥ 5.0:1` AA on white/tint) | `5.02:1` (AA) |
-| `--rs-status-warn` | `#b45309` | Soft heuristic penalty (`≥ 5.0:1` AA) | `5.02:1` (AA) |
-| `--rs-status-fail` | `#b91c1c` | Hard design-rule violation (`≥ 6.4:1` AA) | `6.47:1` (AA) |
+| `--rs-rail-bg` | `#ffffff` | Left `64px` vertical icon rail | — |
+| `--rs-tier1-bg` | `#dfe2e9` | Full-width `56px` global header bar | — |
+| `--rs-tier2-bg` | `#eceef3` | Full-width `54px` document action bar | — |
+| `--rs-tier3-bg` | `#f3f4f7` | Left-column `52px` editorial formatting toolbar | — |
+| `--rs-panel-bg` | `#eceef2` | Right `336px` `Dokument-Editor` panel | — |
+| `--rs-canvas-bg` | `#eef0f4` | Smooth matte center pasteboard (no dot pattern) | — |
+| `--rs-paper-bg` | `#ffffff` | Flush centered editorial DIN A4 document sheet | — |
+| `--rs-ink-primary` | `#1a1d24` | Primary UI & editorial ink | `16.9:1` (AAA) on `#ffffff` |
+| `--rs-ink-secondary` | `#4a5160` | Secondary labels & toolbar glyphs | `7.9:1` (AAA) on `#ffffff` |
+| `--rs-ink-muted` | `#666e7e` | Muted captions & metadata | `5.1:1` (AA) on `#ffffff` |
+| `--rs-border-hairline` | `#d6dae2` | `1px` structural bar & T-junction dividers | — |
+| `--rs-border-tile` | `#c8ced8` | `1.15px` wireframe tile outlines on `#eceef2` | — |
+| `--rs-primary` | `#1f62d1` | Bespoke studio blue (`Dokument prüfen`, active tab bar, `+` badge) | `5.65:1` (AA) with `#ffffff` |
+| `--rs-rail-orange` | `#f0640a` | Single active `40×40px` solid orange circle on left rail (#3) | Focal icon container |
+| `--rs-status-pass` | `#15803d` | Passed design rule | `5.02:1` (AA) |
+| `--rs-status-warn` | `#b45309` | Soft heuristic penalty | `5.02:1` (AA) |
+| `--rs-status-fail` | `#b91c1c` | Hard design-rule violation | `6.47:1` (AA) |
 
 ---
 
 ## 3. Typography Scale
 
-- **UI Sans (`--rs-font-sans`):** `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` (tabular numerals `font-variant-numeric: tabular-nums` mandatory on all `mm`, `pt`, iteration, and score readouts).
-- **A4 Editorial Display Serif (`--rs-font-serif`):** `'Georgia', 'Times New Roman', serif` (used strictly inside the A4 publication sheet for editorial display headlines, matching the serif headline `"Good Practices for Better Rider"` in `ref-shell-document-builder.png`).
-- **Technical Monospace (`--rs-font-mono`):** `'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace` (rulers, `mm`/`pt` coordinates, IDML-XML, SHA-256 checksums, OIDC PKCE claims).
-
-| Role | Size | Weight | Line-Height | Tracking |
-|---|---|---|---|---|
-| UI Header / Pane Title | `14px` | `600` | `20px` | `-0.01em` |
-| UI Control / Body | `13px` | `500` | `18px` | `0` |
-| UI Inspector Label | `12px` | `500` | `16px` | `0` |
-| Micro-Mono Coordinate / Badge | `11px` | `600` | `14px` | `0.03em` |
-| A4 Sheet Editorial H1 (Serif) | `24px` (scaled A4) | `700` | `1.12` | `-0.02em` |
-| A4 Sheet Section H2 (Sans) | `13px` (scaled A4) | `700` | `1.25` | `-0.01em` |
-| A4 Sheet Body Copy | `10.5px` (scaled A4 `9.5pt`) | `400` | `1.42` | `0` |
+- **UI & Editorial Body Sans (`--rs-font-sans`):** Self-hosted `'Inter'` (`400`, `500`, `600`, `700` `.woff2` — zero external CDN requests), `tabular-nums` on all numeric/metric readouts.
+- **Editorial Paper Headline Serif (`--rs-font-serif`):** `'Georgia', 'Times New Roman', serif` (`35px` bold `-0.025em` tracking on desktop sheet, matching `"Good Pratices for Better Rider"`).
+- **Technical Monospace (`--rs-font-mono`):** `'Cascadia Mono', 'Consolas', monospace` (`mm`/`pt` coordinates, IDML-XML, Canonical DTP-JSON, OIDC PKCE claims).
 
 ---
 
-## 4. Spatial & Responsive Architecture (Avoiding the FigmaBench Metadata Trap)
+## 4. Spatial & Responsive Architecture
 
-- **Desktop (`≥ 1180px`):** CSS Grid `52px minmax(0, 1fr) 352px` full-viewport studio shell (`100dvh`), zero horizontal overflow.
-- **Tablet / Compact Laptop (`860px – 1179px`):** CSS Grid `52px minmax(0, 1fr) 312px`; command search compacts cleanly; A4 sheet scales fluidly via `min(100%, 620px)` maintaining exact `210 / 297` aspect-ratio.
-- **Narrow Tablet & Mobile (`< 860px` down to `390px`):** Single-column fluid workspace: slim top header + mode switcher (`Leinwand A4` | `Bausteine & KI` | `Regeln & Löser` | `Export & OIDC`) so the A4 canvas and every inspector panel remain 100% operable with zero horizontal scroll (`scrollWidth <= innerWidth`).
+- **Desktop (`≥ 1180px`):** Outer grid `64px minmax(0, 1fr)`; below Tier 2, `.editor-split` uses `minmax(0, 1fr) 336px` (`100dvh`), zero horizontal overflow.
+- **Compact Laptop / Landscape Tablet (`860px – 1179px`):** Outer grid `56px minmax(0, 1fr)`; `.editor-split` uses `minmax(0, 1fr) 304px`.
+- **Portrait Tablet & Mobile (`< 860px` down to `390px`):** Left rail collapses cleanly into hamburger/modal trigger; mobile switcher (`Dokument (A4)` | `Bausteine` | `Regeln & Export`) gives full-width zero-overflow (`scrollWidth <= innerWidth`) access to every pane.
 
 ---
 
-## 5. Strict Anti-Slop Guardrails (Do's & Don'ts)
+## 5. Strict Anti-Slop Guardrails (`designlang slop === 0`)
 
-### Do's
-- Keep flat architectural surfaces separated by `1px solid #e2e6ec` hairlines.
-- Restrict elevation shadow exclusively to the floating physical A4 paper sheet (`0 8px 28px rgba(15, 23, 42, 0.07)`) and modal/drawer overlays.
-- Use `6px` border-radius on buttons/inputs and `8px` on inspector cards/wireframe tiles.
-- Preserve the single burnt-orange active square (`#ea580c`) on the left rail as an intentional focal exception.
-
-### Don'ts (Zero Tolerance)
-- **NO** indigo/violet/purple gradients (`#6366f1`, `#8b5cf6`, `#a855f7`) anywhere in CSS or SVG.
-- **NO** `999px` pill primary buttons (pills allowed *only* for the top `⌘K` search input and tiny status chips where grounded in reference).
-- **NO** glassmorphism (`backdrop-filter: blur`), glowing neon borders, floating sparkles, or decorative marketing hero banners.
-- **NO** hardcoded fixed desktop pixel widths on containers that cause overflow below `1440px`.
+- **NO** stock Tailwind primary hexes (`#2563eb`, `#3b82f6`, `#6366f1`, `#8b5cf6`) or indigo/purple gradients.
+- **NO** `border-left: 3px/4px` callout stripes (`left-border-accent` anti-pattern); use uniform `1px` structural borders.
+- **NO** polka-dot pasteboard noise, glassmorphism, neon glow, or invented 12th block tile.

@@ -18,19 +18,20 @@ const MM_TO_PT = 2.83464567;
 
 @Injectable({ providedIn: 'root' })
 export class StudioApiService {
+  // Exact 11 block tiles (3x3 + 2 intentional asymmetry) matching Willy Leal's Slide 3 tile order 1-to-1:
+  // 1 Chaves ({}) -> 2 Título -> 3 Parágrafo -> 4 Imagem -> 5 Cabeçalho -> 6 Rodapé -> 7 Coluna -> 8 Tabela -> 9 Produto -> 10 Divisor -> 11 Html (</>)
   readonly blockLibrary: DtpBlockDefinition[] = [
-    { kind: 'header_meta', label: 'Kopfzeile', shortTag: 'META', defaultColSpan: 12, minHeightMm: 12 },
-    { kind: 'editorial_title', label: 'Titel (Serif)', shortTag: 'H1', defaultColSpan: 12, minHeightMm: 24 },
-    { kind: 'lead_paragraph', label: 'Absatz', shortTag: 'TEXT', defaultColSpan: 12, minHeightMm: 22 },
-    { kind: 'hero_figure', label: 'Bild 300 DPI', shortTag: 'ABB', defaultColSpan: 12, minHeightMm: 46 },
-    { kind: 'info_callout', label: 'Infobox', shortTag: 'BOX', defaultColSpan: 6, minHeightMm: 34 },
-    { kind: 'two_col_body', label: '2-Spalten', shortTag: '2-SP', defaultColSpan: 12, minHeightMm: 32 },
+    { kind: 'idml_slot', label: 'Variablen', shortTag: 'VAR', defaultColSpan: 6, minHeightMm: 30 },
+    { kind: 'editorial_title', label: 'Titel', shortTag: 'H1', defaultColSpan: 12, minHeightMm: 26 },
+    { kind: 'lead_paragraph', label: 'Absatz', shortTag: 'TXT', defaultColSpan: 12, minHeightMm: 24 },
+    { kind: 'hero_figure', label: 'Abbildung', shortTag: 'ABB', defaultColSpan: 12, minHeightMm: 46 },
+    { kind: 'header_meta', label: 'Kopfzeile', shortTag: 'KOPF', defaultColSpan: 12, minHeightMm: 13 },
+    { kind: 'imprint_footer', label: 'Fußzeile', shortTag: 'FUSS', defaultColSpan: 12, minHeightMm: 13 },
+    { kind: 'two_col_body', label: 'Spalten', shortTag: '2-SP', defaultColSpan: 12, minHeightMm: 32 },
     { kind: 'data_table', label: 'Tabelle', shortTag: 'TAB', defaultColSpan: 12, minHeightMm: 38 },
     { kind: 'metric_row', label: 'Kennzahlen', shortTag: 'KPI', defaultColSpan: 12, minHeightMm: 22 },
-    { kind: 'quote_block', label: 'Zitat / Norm', shortTag: 'ZIT', defaultColSpan: 6, minHeightMm: 34 },
-    { kind: 'divider_rule', label: 'Trennlinie', shortTag: 'HR', defaultColSpan: 12, minHeightMm: 6 },
-    { kind: 'idml_slot', label: 'IDML-Frame', shortTag: 'XML', defaultColSpan: 6, minHeightMm: 30 },
-    { kind: 'imprint_footer', label: 'Fußzeile', shortTag: 'FUS', defaultColSpan: 12, minHeightMm: 14 },
+    { kind: 'divider_rule', label: 'Trennlinie', shortTag: 'DIV', defaultColSpan: 12, minHeightMm: 8 },
+    { kind: 'info_callout', label: 'IDML / Code', shortTag: 'XML', defaultColSpan: 6, minHeightMm: 32 },
   ];
 
   readonly scenarios: PresetScenario[] = [

@@ -1,4 +1,4 @@
-/* RegelSatz Studio — Locked Global Design Tokens (DESIGN.md v1.0.0)
+/* RegelSatz Studio — 1:1 Reference-Sliced Global Tokens (Willy Leal Doc.Builder 2400px slides)
  * Self-hosted Inter fonts (zero external CDN requests)
  */
 @font-face {
@@ -31,43 +31,38 @@
 }
 
 :root {
-  --rs-bg-canvas: #eef0f4;
-  --rs-bg-chrome: #f3f4f6;
-  --rs-bg-panel: #f8fafc;
-  --rs-bg-paper: #ffffff;
-  --rs-bg-subtle: #ebeef3;
+  /* Measured layered surfaces from slide1_full_2400.png, slide2_closeup.png & slide3_panel_zoom.png */
+  --rs-rail-bg: #ffffff;
+  --rs-tier1-bg: #dfe2e9;
+  --rs-tier2-bg: #eceef3;
+  --rs-tier3-bg: #f3f4f7;
+  --rs-panel-bg: #eceef2;
+  --rs-canvas-bg: #eef0f4;
+  --rs-paper-bg: #ffffff;
 
-  --rs-ink-primary: #17191a;
-  --rs-ink-secondary: #3f4a5a;
-  --rs-ink-muted: #596373;
+  --rs-ink-primary: #1a1d24;
+  --rs-ink-secondary: #4a5160;
+  --rs-ink-muted: #666e7e;
 
-  --rs-border-hairline: #e2e6ec;
-  --rs-border-strong: #cbd5e1;
+  --rs-border-hairline: #d6dae2;
+  --rs-border-cell: #e9ecf1;
+  --rs-border-tile: #c8ced8;
 
-  --rs-primary: #1d5bd6;
-  --rs-primary-hover: #1749b0;
-  --rs-primary-tint: #eef4ff;
-  --rs-rail-accent: #d95409;
-
-  --rs-dtp-bleed: #e11d48;
-  --rs-dtp-grid-fill: rgba(29, 91, 214, 0.065);
-  --rs-dtp-grid-stroke: rgba(29, 91, 214, 0.22);
-  --rs-dtp-baseline: rgba(14, 116, 144, 0.16);
+  /* Bespoke studio blue & active rail orange circle (non-stock hexes) */
+  --rs-primary: #1f62d1;
+  --rs-primary-hover: #1952b3;
+  --rs-primary-soft: #dce6f7;
+  --rs-rail-orange: #f0640a;
 
   --rs-status-pass: #15803d;
   --rs-status-pass-bg: #f0fdf4;
   --rs-status-warn: #b45309;
-  --rs-status-warn-bg: #fffbeb;
   --rs-status-fail: #b91c1c;
   --rs-status-fail-bg: #fef2f2;
 
   --rs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --rs-font-serif: Georgia, 'Times New Roman', serif;
   --rs-font-mono: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
-
-  --rs-radius-xs: 4px;
-  --rs-radius-sm: 6px;
-  --rs-radius-md: 8px;
 }
 
 *,
@@ -82,11 +77,11 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100dvh;
-  background: var(--rs-bg-chrome);
+  background: var(--rs-canvas-bg);
   color: var(--rs-ink-primary);
   font-family: var(--rs-font-sans);
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -120,11 +115,10 @@ textarea:focus-visible,
   .no-print {
     display: none !important;
   }
-  .a4-sheet-outer {
+  .doc-paper {
     box-shadow: none !important;
-    border: none !important;
     margin: 0 !important;
-    width: 210mm !important;
-    height: 297mm !important;
+    width: 100% !important;
+    max-width: none !important;
   }
 }
