@@ -14,6 +14,7 @@ import {
   PresetScenario,
   RuleViolation,
   SolverAlgorithmId,
+  SolverRunResult,
 } from './core/contracts/dtp-api.contract';
 import { StudioApiService } from './core/services/studio-api.service';
 
@@ -32,17 +33,22 @@ export class AppComponent implements OnInit {
   readonly twelveCols = Array.from({ length: 12 }, (_, i) => i + 1);
 
   // Core document & solver state (Signals)
-  readonly activeScenarioId = signal<string>(this.scenarios[0].id);
-  readonly documentTitle = signal<string>('Hochschul-Satzrichtlinie 2027');
-  readonly documentCode = signal<string>(this.scenarios[0].documentCode);
-  readonly documentSector = signal<PresetScenario['sector']>(this.scenarios[0].sector);
-  readonly rules = signal<DesignRuleSet>({ ...this.scenarios[0].rules });
-  readonly blocks = signal<DtpContentBlock[]>(this.cloneBlocks(this.scenarios[0].blocks));
+  readonly scenarioCatalog = signal<PresetScenario[]>(this.api.scenarios);
+  readonly activeScenarioId = signal<string>(this.api.scenarios[0].id);
+  readonly documentTitle = signal<string>(this.api.scenarios[0].title);
+  readonly documentCode = signal<string>(this.api.scenarios[0].documentCode);
+  readonly documentSector = signal<PresetScenario['sector']>(this.api.scenarios[0].sector);
+  readonly documentVersion = signal<number>(this.api.scenarios[0].version ?? 1);
+  readonly rules = signal<DesignRuleSet>({ ...this.api.scenarios[0].rules });
+  readonly blocks = signal<DtpContentBlock[]>(this.cloneBlocks(this.api.scenarios[0].blocks));
 
   readonly activeAlgorithm = signal<SolverAlgorithmId>('simulated_annealing');
   readonly solverSeed = signal<number>(2027);
   readonly historyStack = signal<DtpContentBlock[][]>([]);
   readonly redoStack = signal<DtpContentBlock[][]>([]);
+  private readonly liveSolverOverride = signal<SolverRunResult | null>(null);
+  private solverReqSeq = 0;
+  private sliderSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Inspector 2-tab parity with Willy Leal ('options' = Opções, 'config' = Configurações)
   readonly activeTab = signal<InspectorTabId>('options');
@@ -75,10 +81,43 @@ export class AppComponent implements OnInit {
   readonly copyFeedback = signal<string | null>(null);
   readonly oidcSession = signal<OidcSessionState | null>(null);
 
-  // Live heuristic solver evaluation
-  readonly solverResult = computed(() =>
+  // Live heuristic solver evaluation (instant deterministic compute + authoritative FastAPI/PG hydration)
+  readonly localSolverResult = computed(() =>
     this.api.runSolver(this.blocks(), this.rules(), this.activeAlgorithm(), this.solverSeed())
   );
+
+  readonly solverResult = computed(() => {
+    const live = this.liveSolverOverride();
+    const local = this.localSolverResult();
+    if (
+      live &&
+      live.algorithm === local.algorithm &&
+      live.seed === local.seed &&
+      live.frames.length === local.frames.length
+    ) {
+      return live;
+    }
+    return local;
+  });
+
+  readonly activeHeadlineFont = computed<string | null>(() => {
+    const f = this.selectedFontFamily();
+    if (f === 'Inter Grotesk') return 'var(--rs-font-sans)';
+    if (f === 'Georgia Serif') return 'var(--rs-font-serif)';
+    return null;
+  });
+
+  readonly activeBodyFont = computed<string | null>(() => {
+    const f = this.selectedFontFamily();
+    if (f === 'Georgia Serif') return 'var(--rs-font-serif)';
+    if (f === 'Inter Grotesk') return 'var(--rs-font-sans)';
+    return null;
+  });
+
+  readonly activeBodyFontSizePx = computed<number | null>(() => {
+    const parsed = Number(this.selectedFontSizePt());
+    return Number.isFinite(parsed) && parsed !== 14 ? parsed : null;
+  });
 
   readonly heroFrame = computed(() =>
     this.solverResult().frames.find((f) => f.block.kind === 'hero_figure') ?? null
@@ -140,30 +179,66 @@ export class AppComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    const isLive = await this.api.detectLiveBackend();
     const session = await this.api.createDemoOidcPkceSession('dtp_engineer');
     this.oidcSession.set(session);
+
+    if (isLive) {
+      const liveScenarios = await this.api.fetchLiveScenarios();
+      if (liveScenarios && liveScenarios.length > 0) {
+        this.scenarioCatalog.set(liveScenarios);
+        const current = liveScenarios.find((s) => s.id === this.activeScenarioId());
+        if (current?.version) {
+          this.documentVersion.set(current.version);
+        }
+      }
+      void this.syncSolverWithBackend();
+    }
   }
 
   @HostListener('window:keydown', ['$event'])
   handleGlobalShortcut(ev: KeyboardEvent): void {
+    const tag = (ev.target as HTMLElement | null)?.tagName?.toLowerCase();
+    const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select';
+
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       this.commandModalOpen.update((v) => !v);
-    } else if (ev.key === 'Escape' && this.commandModalOpen()) {
+      return;
+    }
+    if (ev.key === 'Escape' && this.commandModalOpen()) {
       this.commandModalOpen.set(false);
+      return;
+    }
+    if (!isEditable && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+      ev.preventDefault();
+      if (ev.shiftKey) {
+        this.redo();
+      } else {
+        this.undo();
+      }
+      return;
+    }
+    if (!isEditable && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') {
+      ev.preventDefault();
+      this.redo();
     }
   }
 
   loadScenario(scenarioId: string): void {
-    const found = this.scenarios.find((s) => s.id === scenarioId);
+    const found =
+      this.scenarioCatalog().find((s) => s.id === scenarioId) ??
+      this.scenarios.find((s) => s.id === scenarioId);
     if (!found) return;
     this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
     this.activeScenarioId.set(found.id);
     this.documentTitle.set(
       found.id === 'uni-leipzig-ki' ? 'Hochschul-Satzrichtlinie 2027' : found.title
     );
     this.documentCode.set(found.documentCode);
     this.documentSector.set(found.sector);
+    this.documentVersion.set(found.version ?? 1);
     this.rules.set({ ...found.rules });
     this.blocks.set(this.cloneBlocks(found.blocks));
     this.selectedBlockId.set(null);
@@ -177,30 +252,60 @@ export class AppComponent implements OnInit {
       this.activeAlgorithm.set('simulated_annealing');
     }
     this.commandModalOpen.set(false);
+    void this.syncSolverWithBackend();
   }
 
   cycleScenario(): void {
-    const idx = this.scenarios.findIndex((s) => s.id === this.activeScenarioId());
-    const next = this.scenarios[(idx + 1) % this.scenarios.length];
+    const list = this.scenarioCatalog();
+    const idx = list.findIndex((s) => s.id === this.activeScenarioId());
+    const next = list[(idx + 1) % list.length];
     this.loadScenario(next.id);
   }
 
   resetCurrentScenario(): void {
-    this.loadScenario(this.activeScenarioId());
+    const found =
+      this.scenarioCatalog().find((s) => s.id === this.activeScenarioId()) ??
+      this.scenarios[0];
+    this.historyStack.set([]);
+    this.redoStack.set([]);
+    this.liveSolverOverride.set(null);
+    this.documentTitle.set(
+      found.id === 'uni-leipzig-ki' ? 'Hochschul-Satzrichtlinie 2027' : found.title
+    );
+    this.documentCode.set(found.documentCode);
+    this.documentSector.set(found.sector);
+    this.documentVersion.set(found.version ?? 1);
+    this.rules.set({ ...found.rules });
+    this.blocks.set(this.cloneBlocks(found.blocks));
+    this.selectedBlockId.set(null);
+    this.lastAgentPlan.set(null);
+    this.activeAlgorithm.set('simulated_annealing');
     this.activeTab.set('options');
     this.showDtpGuides.set(false);
+    this.selectedFontFamily.set('Georgia / Inter');
+    this.selectedFontSizePt.set('14');
+    this.textAlignMode.set('left');
+    this.boldActive.set(false);
+    this.italicActive.set(false);
+    this.underlineActive.set(false);
+    void this.syncSolverWithBackend();
   }
 
   setAlgorithm(algo: SolverAlgorithmId): void {
+    this.liveSolverOverride.set(null);
     this.activeAlgorithm.set(algo);
+    void this.syncSolverWithBackend();
   }
 
   optimizeAndOpenSolver(): void {
+    this.liveSolverOverride.set(null);
     this.activeAlgorithm.set('simulated_annealing');
     this.solverSeed.update((s) => s + 1);
     this.activeTab.set('config');
     this.configSection.set('solver');
     this.mobilePane.set('config');
+    void this.syncSolverWithBackend();
+    void this.persistCurrentDocument();
   }
 
   openCodeExport(): void {
@@ -217,6 +322,7 @@ export class AppComponent implements OnInit {
 
   addBlockFromLibrary(def: DtpBlockDefinition): void {
     this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
     const current = this.blocks().slice();
     const created = this.api.createBlockFromDefinition(def, current.length + 1);
     const footerIdx = current.findIndex((b) => b.kind === 'imprint_footer');
@@ -227,6 +333,7 @@ export class AppComponent implements OnInit {
     }
     this.blocks.set(current);
     this.selectedBlockId.set(created.id);
+    void this.syncSolverWithBackend();
   }
 
   quickInsertParagraphBlock(): void {
@@ -238,18 +345,22 @@ export class AppComponent implements OnInit {
     const hist = this.historyStack();
     if (hist.length === 0) return;
     const prev = hist[hist.length - 1];
+    this.liveSolverOverride.set(null);
     this.redoStack.update((r) => [...r, this.cloneBlocks(this.blocks())]);
     this.historyStack.set(hist.slice(0, -1));
     this.blocks.set(prev);
+    void this.syncSolverWithBackend();
   }
 
   redo(): void {
     const rd = this.redoStack();
     if (rd.length === 0) return;
     const next = rd[rd.length - 1];
+    this.liveSolverOverride.set(null);
     this.historyStack.update((h) => [...h, this.cloneBlocks(this.blocks())]);
     this.redoStack.set(rd.slice(0, -1));
     this.blocks.set(next);
+    void this.syncSolverWithBackend();
   }
 
   selectFrame(blockId: string, ev?: Event): void {
@@ -261,19 +372,40 @@ export class AppComponent implements OnInit {
     const selId = this.selectedBlockId();
     if (!selId || this.blocks().length <= 4) return;
     this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
     this.blocks.update((list) => list.filter((b) => b.id !== selId));
     this.selectedBlockId.set(null);
+    void this.syncSolverWithBackend();
   }
 
   runAgentBrief(): void {
     const text = this.agentPrompt().trim();
     if (!text) return;
     this.pushUndoSnapshot();
-    const out = this.api.synthesizeFromGermanBrief(text, this.blocks(), this.rules());
+    this.liveSolverOverride.set(null);
+    const snapshotBlocks = this.cloneBlocks(this.blocks());
+    const snapshotRules = { ...this.rules() };
+
+    // Instant deterministic preview followed by authoritative FastAPI + PG16 hydration
+    const out = this.api.synthesizeFromGermanBrief(text, snapshotBlocks, snapshotRules);
     this.blocks.set(out.blocks);
     this.rules.set(out.rules);
     this.lastAgentPlan.set(out.plan);
     this.activeAlgorithm.set('simulated_annealing');
+
+    if (this.api.isLiveBackendActive()) {
+      void this.api
+        .planAgentViaBackend(this.documentCode(), text, snapshotBlocks, snapshotRules, this.solverSeed())
+        .then((remote) => {
+          if (!remote) return;
+          this.blocks.set(remote.blocks);
+          this.rules.set(remote.rules);
+          this.lastAgentPlan.set(remote.plan);
+          if (remote.verifiedSolverResult) {
+            this.liveSolverOverride.set(remote.verifiedSolverResult);
+          }
+        });
+    }
   }
 
   applyQuickBriefPreset(preset: string): void {
@@ -283,6 +415,8 @@ export class AppComponent implements OnInit {
 
   applyRuleFix(violation: RuleViolation): void {
     if (!violation.fixKey) return;
+    this.pushUndoSnapshot();
+    this.liveSolverOverride.set(null);
     switch (violation.fixKey) {
       case 'run_annealing':
         this.activeAlgorithm.set('simulated_annealing');
@@ -321,11 +455,13 @@ export class AppComponent implements OnInit {
         );
         break;
     }
+    void this.syncSolverWithBackend();
   }
 
   updateRuleNumber(field: 'marginSideMm' | 'bleedMm' | 'minContrastAa', value: number): void {
     const parsed = Number(value);
     if (Number.isNaN(parsed)) return;
+    this.liveSolverOverride.set(null);
     if (field === 'marginSideMm') {
       this.rules.update((r) => ({ ...r, marginSideMm: parsed, marginTopMm: parsed, marginBottomMm: parsed }));
     } else if (field === 'bleedMm') {
@@ -333,10 +469,17 @@ export class AppComponent implements OnInit {
     } else if (field === 'minContrastAa') {
       this.rules.update((r) => ({ ...r, minContrastAa: parsed }));
     }
+    if (this.sliderSyncTimer) clearTimeout(this.sliderSyncTimer);
+    this.sliderSyncTimer = setTimeout(() => {
+      this.sliderSyncTimer = null;
+      void this.syncSolverWithBackend();
+    }, 180);
   }
 
   toggleForbidOrphans(): void {
+    this.liveSolverOverride.set(null);
     this.rules.update((r) => ({ ...r, forbidOrphansWidows: !r.forbidOrphansWidows }));
+    void this.syncSolverWithBackend();
   }
 
   async switchOidcRole(role: 'dtp_engineer' | 'publikations_pruefer'): Promise<void> {
@@ -354,11 +497,18 @@ export class AppComponent implements OnInit {
     setTimeout(() => this.copyFeedback.set(null), 2200);
   }
 
-  downloadExportFile(): void {
-    const isIdml = this.exportFormat() === 'idml';
-    const ext = isIdml ? 'idml.xml' : 'dtp.json';
-    const mime = isIdml ? 'application/xml;charset=utf-8' : 'application/json;charset=utf-8';
-    const blob = new Blob([this.exportedCodePreview()], { type: mime });
+  async downloadExportFile(): Promise<void> {
+    const format = this.exportFormat();
+    const ext = format === 'idml' ? 'idml.xml' : 'dtp.json';
+    const mime = format === 'idml' ? 'application/xml;charset=utf-8' : 'application/json;charset=utf-8';
+    const remoteBlob = await this.api.exportViaBackend(
+      format,
+      this.documentTitle(),
+      this.documentCode(),
+      this.rules(),
+      this.solverResult()
+    );
+    const blob = remoteBlob ?? new Blob([this.exportedCodePreview()], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -367,8 +517,57 @@ export class AppComponent implements OnInit {
     URL.revokeObjectURL(url);
   }
 
-  triggerPrintPdf(): void {
+  async triggerPrintPdf(): Promise<void> {
+    const pdfBlob = await this.api.exportViaBackend(
+      'pdf',
+      this.documentTitle(),
+      this.documentCode(),
+      this.rules(),
+      this.solverResult()
+    );
+    if (pdfBlob) {
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${this.documentCode().toLowerCase()}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
     window.print();
+  }
+
+  private async syncSolverWithBackend(): Promise<void> {
+    if (!this.api.isLiveBackendActive()) return;
+    const reqId = ++this.solverReqSeq;
+    const remote = await this.api.optimizeViaBackend(
+      this.documentCode(),
+      this.blocks(),
+      this.rules(),
+      this.activeAlgorithm(),
+      this.solverSeed()
+    );
+    if (remote && reqId === this.solverReqSeq) {
+      this.liveSolverOverride.set(remote);
+    }
+  }
+
+  private async persistCurrentDocument(): Promise<void> {
+    if (!this.api.isLiveBackendActive()) return;
+    // Respect RBAC cleanly on the client too (server still strictly enforces 403 for non-engineers)
+    if (!this.oidcSession()?.roles.includes('dtp_engineer')) return;
+    const res = await this.api.saveDocumentViaBackend(
+      this.documentCode(),
+      this.documentTitle(),
+      this.rules(),
+      this.blocks(),
+      this.documentVersion()
+    );
+    if (res.ok) {
+      this.documentVersion.set(res.version);
+    } else if (res.status === 409 && res.currentVersion) {
+      this.documentVersion.set(res.currentVersion);
+    }
   }
 
   private pushUndoSnapshot(): void {

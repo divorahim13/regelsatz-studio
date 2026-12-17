@@ -34,13 +34,17 @@ export class StudioApiService {
     { kind: 'info_callout', label: 'IDML / Code', shortTag: 'XML', defaultColSpan: 6, minHeightMm: 32 },
   ];
 
+  private liveBackendReady = false;
+  private activeAccessToken: string | null = null;
+
   readonly scenarios: PresetScenario[] = [
     {
       id: 'uni-leipzig-ki',
-      title: 'Merkblatt KI-gestützte Publikationsrichtlinien 2027',
+      title: 'Hochschul-Satzrichtlinie 2027',
       sector: 'Hochschule',
       subtitle: 'Universität & Forschung · Dezernat Akademische Publikationen',
       documentCode: 'HS-DTP-2027-04',
+      version: 1,
       rules: {
         pageWidthMm: 210,
         pageHeightMm: 297,
@@ -87,7 +91,7 @@ export class StudioApiService {
         {
           id: 'blk-h1',
           kind: 'editorial_title',
-          title: 'Regelbasierter Qualitätsstandard für automatisierte Hochschulpublikationen',
+          title: 'Richtlinien für den Hochschulsatz',
           eyebrow: 'KAPITEL 01 · GESTALTUNGSREGELN & HEURISTIK',
           body: 'Verbindliche Vorgaben für maschinelle DTP-Pipelines, IDML-Export und barrierefreie PDF/UA-Dokumente.',
           preferredColSpan: 12,
@@ -100,7 +104,7 @@ export class StudioApiService {
           id: 'blk-lead',
           kind: 'lead_paragraph',
           title: 'Einleitung & Geltungsbereich',
-          body: 'Hochschulen, Behörden und Verbände erstellen jährlich hunderte Merkblätter, Modulhandbücher und Jahresberichte. Durch deklarative Design-Regeln und heuristische Layout-Löser werden Satzfehler, Überläufe sowie Kontrastmängel vor der Druckfreigabe deterministisch ausgeschlossen.',
+          body: 'Hochschulen, Behörden und Verbände publizieren jährlich hunderte Merkblätter, Studienordnungen und Jahresberichte im DIN-A4-Format. Durch die formale Modellierung typografischer Design-Regeln auf einem zwölfspaltigen Satzspiegel sowie heuristische Layout-Löser (Simulated Annealing und Beam Search) werden Spaltenbrüche, Hurenkinder, Überläufe und Kontrastmängel nach BITV 2.0 bereits vor der maschinellen Übergabe an Adobe-InDesign-IDML- und PDF/UA-Pipelines zuverlässig ausgeschlossen.',
           preferredColSpan: 12,
           baseHeightMm: 27,
           fontPt: 9.5,
@@ -330,16 +334,38 @@ export class StudioApiService {
           keepWithNext: true,
         },
         {
+          id: 'b3-fig',
+          kind: 'hero_figure',
+          title: 'Abb. 1 — Publikationsverbund DACH · Automatisierte Satz-Pipeline 2027',
+          eyebrow: 'DRUCKPROFIL ISO 12647 · 300 DPI',
+          body: 'Referenztafel für das Verbands-Factsheet 2027.',
+          preferredColSpan: 12,
+          baseHeightMm: 38,
+          fontPt: 9.0,
+          contrastRatio: 10.2,
+          imageDpi: 320,
+        },
+        {
           id: 'b3-h1',
           kind: 'editorial_title',
           title: 'Automatisierte Wissenschaftskommunikation im DACH-Forschungsverbund',
           eyebrow: 'SCHWERPUNKT 2027',
           body: 'Effizienzgewinn durch standardisierte Design-Regeln und KI-gestützte Satzprüfung.',
           preferredColSpan: 12,
-          baseHeightMm: 28,
+          baseHeightMm: 26,
           fontPt: 18.5,
           contrastRatio: 17.6,
           keepWithNext: true,
+        },
+        {
+          id: 'b3-lead',
+          kind: 'lead_paragraph',
+          title: 'Zusammenfassung der Verbund-Erhebung',
+          body: 'Im Jahr 2027 produzierten 48 Mitgliedsinstitute insgesamt 1.420 barrierefreie Fachpublikationen über regelbasierte Satz-Pipelines. Durch deterministische Layout-Heuristiken und InDesign-IDML-Übergabe sanken manuelle Korrekturschleifen um 68 Prozent bei vollständiger BITV-2.0-Konformität.',
+          preferredColSpan: 12,
+          baseHeightMm: 26,
+          fontPt: 9.2,
+          contrastRatio: 12.6,
         },
         {
           id: 'b3-kpi',
@@ -979,6 +1005,76 @@ export class StudioApiService {
           fontPt: 9.0,
           contrastRatio: 8.3,
         };
+      case 'two_col_body':
+        return {
+          id,
+          kind: 'two_col_body',
+          title: `Zweispaltiger Fachabschnitt · ${index}`,
+          eyebrow: '2-SPALTEN-SATZ',
+          body: 'Linke Satzspalte: Strukturierte Erläuterung der Gestaltungsrichtlinien auf dem 12-Spalten-Raster mit einheitlichem Grundlinienabstand.',
+          secondaryBody: 'Rechte Satzspalte: Ergänzende Hinweise zur maschinellen Übernahme in InDesign-IDML- und barrierefreie PDF/UA-Workflows.',
+          preferredColSpan: 12,
+          baseHeightMm: 32,
+          fontPt: 9.2,
+          contrastRatio: 12.4,
+        };
+      case 'data_table':
+        return {
+          id,
+          kind: 'data_table',
+          title: `Prüf- und Kennwerttabelle · ${index}`,
+          eyebrow: 'TABELLE',
+          body: 'Maschinell geprüfte Druck- und Barrierefreiheitswerte',
+          tableRows: [
+            { col1: 'Satzraster & Steg', col2: '12 Spalten / 4 mm', col3: 'Geprüft' },
+            { col1: 'Kontrast & Schrift', col2: '≥ 4,5:1 / ≥ 8,5 pt', col3: 'BITV 2.0' },
+          ],
+          preferredColSpan: 12,
+          baseHeightMm: 36,
+          fontPt: 8.8,
+          contrastRatio: 13.0,
+        };
+      case 'metric_row':
+        return {
+          id,
+          kind: 'metric_row',
+          title: `Kennzahlenleiste · ${index}`,
+          eyebrow: 'KPI',
+          body: 'Aktuelle Qualitätswerte der Publikation',
+          metrics: [
+            { value: '12 Sp.', label: 'DIN-A4-Raster' },
+            { value: '300 DPI', label: 'Druckprofil' },
+            { value: '≥ 4,5:1', label: 'WCAG 2.2 AA' },
+            { value: 'IDML', label: 'XML-Export' },
+          ],
+          preferredColSpan: 12,
+          baseHeightMm: 22,
+          fontPt: 9.0,
+          contrastRatio: 14.0,
+        };
+      case 'header_meta':
+        return {
+          id,
+          kind: 'header_meta',
+          title: `KOLUMNENTITEL · ABSCHNITT ${index}`,
+          eyebrow: 'DIN A4 · ISO 12647-2 · SATZSPIEGEL',
+          body: 'Laufende Kopfzeile für amtliche Publikationen',
+          preferredColSpan: 12,
+          baseHeightMm: 13,
+          fontPt: 8.5,
+          contrastRatio: 11.4,
+        };
+      case 'imprint_footer':
+        return {
+          id,
+          kind: 'imprint_footer',
+          title: 'Zusätzliche Fußzeile / Impressum',
+          body: 'Herausgeber: Hochschul- & Behörden-Satzverbund · Maschinell geprüft durch RegelSatz Studio',
+          preferredColSpan: 12,
+          baseHeightMm: 13,
+          fontPt: 8.5,
+          contrastRatio: 8.4,
+        };
       case 'divider_rule':
         return {
           id,
@@ -1084,11 +1180,191 @@ export class StudioApiService {
   }
 
   /**
-   * Generates real WebCrypto SHA-256 PKCE (S256) OAuth 2.0 / OIDC session artifacts.
-   * Downstream Backend Seam: GET /oauth/authorize & POST /oauth/token (NestJS Gateway :4100)
+   * Probes whether the live NestJS Gateway (:4100) + PostgreSQL 16 + FastAPI Solver (:8100) stack
+   * is reachable via same-origin proxy (/health). Uses a single clean check so static offline previews
+   * never emit console errors.
+   */
+  async detectLiveBackend(): Promise<boolean> {
+    if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+      this.liveBackendReady = false;
+      return false;
+    }
+    try {
+      const res = await fetch('/health', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(1500),
+      });
+      if (!res.ok) {
+        this.liveBackendReady = false;
+        return false;
+      }
+      const data = (await res.json()) as { status?: string; service?: string; offlineFallback?: boolean };
+      this.liveBackendReady = data.status === 'ok' && data.service === 'regelsatz-gateway' && !data.offlineFallback;
+      return this.liveBackendReady;
+    } catch {
+      this.liveBackendReady = false;
+      return false;
+    }
+  }
+
+  isLiveBackendActive(): boolean {
+    return this.liveBackendReady && Boolean(this.activeAccessToken);
+  }
+
+  /**
+   * Fetches persisted scenarios from PostgreSQL 16 via NestJS Gateway.
+   */
+  async fetchLiveScenarios(): Promise<PresetScenario[] | null> {
+    if (!this.liveBackendReady) return null;
+    try {
+      const res = await fetch('/api/v1/scenarios', { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) return null;
+      const rows = (await res.json()) as PresetScenario[];
+      return Array.isArray(rows) && rows.length > 0 ? rows : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Calls live NestJS Gateway -> FastAPI Solver (:8100) and persists the run in PostgreSQL 16.
+   */
+  async optimizeViaBackend(
+    documentCode: string,
+    blocks: DtpContentBlock[],
+    rules: DesignRuleSet,
+    algorithm: SolverAlgorithmId,
+    seed: number
+  ): Promise<SolverRunResult | null> {
+    if (!this.liveBackendReady || !this.activeAccessToken) return null;
+    try {
+      const res = await fetch('/api/v1/solver/optimize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.activeAccessToken}`,
+        },
+        body: JSON.stringify({ documentCode, blocks, rules, algorithm, seed }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as SolverRunResult;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Calls live NestJS Gateway -> FastAPI 3-Stage KI-Agenten-Pipeline (with PII-Guard + PG persistence).
+   */
+  async planAgentViaBackend(
+    documentCode: string,
+    prompt: string,
+    blocks: DtpContentBlock[],
+    rules: DesignRuleSet,
+    seed: number
+  ): Promise<{
+    blocks: DtpContentBlock[];
+    rules: DesignRuleSet;
+    plan: AgentBriefPlanResponse;
+    verifiedSolverResult?: SolverRunResult;
+  } | null> {
+    if (!this.liveBackendReady || !this.activeAccessToken) return null;
+    try {
+      const res = await fetch('/api/v1/agent/plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.activeAccessToken}`,
+        },
+        body: JSON.stringify({ documentCode, prompt, blocks, rules, seed }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as {
+        blocks: DtpContentBlock[];
+        rules: DesignRuleSet;
+        plan: AgentBriefPlanResponse;
+        verifiedSolverResult?: SolverRunResult;
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Persists document updates to PostgreSQL 16 with optimistic locking (handles 409/403 gracefully).
+   */
+  async saveDocumentViaBackend(
+    documentCode: string,
+    title: string,
+    rules: DesignRuleSet,
+    blocks: DtpContentBlock[],
+    expectedVersion: number
+  ): Promise<{ ok: true; version: number } | { ok: false; status: number; currentVersion?: number }> {
+    if (!this.liveBackendReady || !this.activeAccessToken) {
+      return { ok: false, status: 0 };
+    }
+    try {
+      const res = await fetch(`/api/v1/documents/${encodeURIComponent(documentCode)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.activeAccessToken}`,
+        },
+        body: JSON.stringify({ title, rules, blocks, expectedVersion }),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        const saved = (await res.json()) as { version: number };
+        return { ok: true, version: saved.version };
+      }
+      const errBody = (await res.json().catch(() => ({}))) as { currentVersion?: number };
+      return { ok: false, status: res.status, currentVersion: errBody.currentVersion };
+    } catch {
+      return { ok: false, status: 0 };
+    }
+  }
+
+  /**
+   * Downloads a real FastAPI-generated DIN A4 PDF / IDML-XML / DTP-JSON artifact when live backend is active.
+   */
+  async exportViaBackend(
+    format: 'idml' | 'json' | 'pdf',
+    documentTitle: string,
+    documentCode: string,
+    rules: DesignRuleSet,
+    result: SolverRunResult
+  ): Promise<Blob | null> {
+    if (!this.liveBackendReady || !this.activeAccessToken) return null;
+    try {
+      const res = await fetch(`/api/v1/export/${format}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.activeAccessToken}`,
+        },
+        body: JSON.stringify({ documentTitle, documentCode, rules, result }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) return null;
+      return await res.blob();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Executes real RFC 7636 WebCrypto SHA-256 PKCE (S256) OAuth 2.0 / OIDC flow against NestJS Gateway (:4100),
+   * with seamless deterministic offline fallback when backend is not running.
    */
   async createDemoOidcPkceSession(role: 'dtp_engineer' | 'publikations_pruefer' = 'dtp_engineer'): Promise<OidcSessionState> {
-    const verifier = 'rs_pkce_v1_dvc_zitos_hochschul_dtp_pipeline_2027_' + role;
+    const nonce =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().replace(/-/g, '')
+        : String(Date.now());
+    const verifier = `rs_pkce_v1_dvc_zitos_hochschul_dtp_${role}_${nonce}`;
     let challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
     try {
       if (typeof crypto !== 'undefined' && crypto.subtle) {
@@ -1103,13 +1379,63 @@ export class StudioApiService {
       // keep deterministic RFC 7636 fallback
     }
 
+    if (this.liveBackendReady) {
+      try {
+        const redirectUri = 'http://127.0.0.1:4200/callback';
+        const authRes = await fetch('/oauth/authorize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id: 'regelsatz-web-angular',
+            redirect_uri: redirectUri,
+            code_challenge: challenge,
+            code_challenge_method: 'S256',
+            role,
+          }),
+          signal: AbortSignal.timeout(4000),
+        });
+        if (authRes.ok) {
+          const authJson = (await authRes.json()) as { code: string };
+          const tokRes = await fetch('/oauth/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              grant_type: 'authorization_code',
+              code: authJson.code,
+              code_verifier: verifier,
+              client_id: 'regelsatz-web-angular',
+              redirect_uri: redirectUri,
+            }),
+            signal: AbortSignal.timeout(4000),
+          });
+          if (tokRes.ok) {
+            const tokJson = (await tokRes.json()) as {
+              access_token: string;
+              session: OidcSessionState;
+            };
+            this.activeAccessToken = tokJson.access_token;
+            return {
+              ...tokJson.session,
+              accessToken: tokJson.access_token,
+              backendMode: 'live',
+            };
+          }
+        }
+      } catch {
+        // fallback cleanly below
+      }
+    }
+
     const expDate = new Date(Date.now() + 3600 * 1000).toISOString();
     const payload = {
       iss: 'https://auth.regelsatz.studio/realms/dach-dtp',
-      sub: 'usr_divo_tarjono_01',
+      sub: role === 'dtp_engineer' ? 'usr_divo_tarjono_01' : 'usr_pruefer_hochschule_02',
       aud: 'regelsatz-nestjs-gateway',
       roles: [role, 'idml_exporter'],
-      scope: 'openid profile dtp:solve dtp:export',
+      scope:
+        role === 'dtp_engineer'
+          ? 'openid profile dtp:solve dtp:edit dtp:export'
+          : 'openid profile dtp:solve dtp:export',
       amr: ['pwd', 'pkce_s256'],
     };
 
@@ -1117,7 +1443,10 @@ export class StudioApiService {
       authenticated: true,
       issuer: payload.iss,
       subject: payload.sub,
-      displayName: 'Divo Tarjono (DTP-Backend)',
+      displayName:
+        role === 'dtp_engineer'
+          ? 'Divo Tarjono (DTP-Backend)'
+          : 'Qualitätsprüfung (BITV / ISO)',
       organization: 'Hochschul- & Behörden-Satzverbund',
       roles: payload.roles,
       scope: payload.scope,
@@ -1126,6 +1455,7 @@ export class StudioApiService {
       codeChallengeS256: challenge,
       expiresAtIso: expDate,
       jwtPreview: JSON.stringify(payload, null, 2),
+      backendMode: 'offline-fallback',
     };
   }
 

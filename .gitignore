@@ -1,9 +1,24 @@
-# Node / Angular build caches
+# Node / Angular / NestJS build caches
 node_modules/
 **/node_modules/
 apps/web/.angular/
 apps/web/dist/
+services/gateway/dist/
+services/gateway/coverage/
+
+# Python / FastAPI caches
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Local isolated PostgreSQL data & env secrets
 .local-pg/
+.pgdata/
+.env
+**/.env
 *.log
 .DS_Store
 Thumbs.db

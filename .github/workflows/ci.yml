@@ -1,0 +1,87 @@
+name: RegelSatz Studio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  solver-fastapi:
+    name: FastAPI DTP Solver (pytest, ruff, mypy)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/solver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Ruff lint
+        run: ruff check app tests
+      - name: Mypy strict typecheck
+        run: mypy app --ignore-missing-imports
+      - name: Pytest suite
+        run: pytest -v
+
+  gateway-nestjs:
+    name: NestJS Gateway (tsc, build, PG16 + FastAPI E2E)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: regelsatz
+          POSTGRES_PASSWORD: regelsatz_ci_pw
+          POSTGRES_DB: regelsatz_studio
+        ports:
+          - 55436:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start FastAPI Solver for live E2E
+        working-directory: services/solver
+        run: |
+          pip install -r requirements.txt
+          uvicorn app.main:app --host 127.0.0.1 --port 8100 &
+          sleep 2
+          curl -fsS http://127.0.0.1:8100/ready
+      - name: Install & test NestJS Gateway against real PG16 + FastAPI
+        working-directory: services/gateway
+        env:
+          DATABASE_URL: postgresql://regelsatz:regelsatz_ci_pw@127.0.0.1:55436/regelsatz_studio
+          SOLVER_URL: http://127.0.0.1:8100
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          npm test
+
+  web-angular:
+    name: Angular 19 Frontend (build & locked UI integrity)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & production build
+        run: |
+          npm ci
+          npx ng build --configuration production

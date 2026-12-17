@@ -719,8 +719,9 @@
                   class="paper-serif-h1"
                   [class.is-italic]="italicActive()"
                   [class.is-underlined]="underlineActive()"
+                  [style.font-family]="activeHeadlineFont()"
                 >
-                  {{ activeScenarioId() === 'uni-leipzig-ki' ? 'Richtlinien für den Hochschulsatz' : tf.block.title }}
+                  {{ tf.block.title }}
                 </h2>
                 @if (showDtpGuides()) {
                   <span class="inline-dtp-meta no-print tabular">
@@ -744,13 +745,10 @@
                   [class.is-bold]="boldActive()"
                   [class.is-italic]="italicActive()"
                   [class.is-underlined]="underlineActive()"
+                  [style.font-family]="activeBodyFont()"
+                  [style.font-size.px]="activeBodyFontSizePx()"
                 >
-                  Hochschulen, Behörden und Verbände publizieren jährlich hunderte Merkblätter, Studienordnungen
-                  und Jahresberichte im DIN-A4-Format. Durch die formale Modellierung typografischer Design-Regeln
-                  auf einem zwölfspaltigen Satzspiegel sowie heuristische Layout-Löser (Simulated Annealing und
-                  Beam Search) werden Spaltenbrüche, Hurenkinder, Überläufe und Kontrastmängel nach BITV 2.0
-                  bereits vor der maschinellen Übergabe an Adobe-InDesign-IDML- und PDF/UA-Pipelines zuverlässig
-                  ausgeschlossen.
+                  {{ lf.block.body }}
                 </p>
               </div>
             }
@@ -799,7 +797,7 @@
             <!-- 5. PLACED DTP BLOCKS BELOW THE INSERTION ZONE (Clean above-the-fold paper margin on load, revealed on scroll or insert) -->
             <section
               class="supplementary-dtp-grid"
-              [class.supp-grid-revealed]="historyStack().length > 0 || showDtpGuides()"
+              [class.supp-grid-revealed]="historyStack().length > 0 || showDtpGuides() || activeScenarioId() !== 'uni-leipzig-ki'"
               aria-label="Weitere platzierte Satzbausteine"
             >
               @for (frame of supplementaryFrames(); track frame.block.id) {

@@ -156,6 +156,8 @@ export interface OidcSessionState {
   codeChallengeS256: string;
   expiresAtIso: string;
   jwtPreview: string;
+  accessToken?: string;
+  backendMode?: 'live' | 'offline-fallback';
 }
 
 export interface PresetScenario {
@@ -164,6 +166,7 @@ export interface PresetScenario {
   sector: 'Hochschule' | 'Behörde' | 'Verband';
   subtitle: string;
   documentCode: string;
+  version?: number;
   rules: DesignRuleSet;
   blocks: DtpContentBlock[];
 }

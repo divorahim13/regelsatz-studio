@@ -1,0 +1,246 @@
+{
+  "timestamp": "2026-12-17T19:08:50.613Z",
+  "liveUrl": "http://127.0.0.1:4200",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedHttp": [],
+  "externalRequests": [],
+  "apiCallsObserved": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/oauth/authorize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/oauth/token",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenarios",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/documents/HS-DTP-2027-04",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/agent/plan",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/export/idml",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/export/json",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/export/pdf",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/oauth/authorize",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/oauth/token",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/solver/optimize",
+      "status": 201
+    }
+  ],
+  "idlePollingRequests4s": 0,
+  "checks": {
+    "bootLiveStack": {
+      "healthOk": true,
+      "oauthAuthorizeOk": true,
+      "oauthTokenOk": true,
+      "scenariosOk": true,
+      "solverInitOk": true
+    },
+    "all11TilesAndUndoRedo": {
+      "initialSuppCount": 6,
+      "afterAll11": 17,
+      "afterDelete": 16,
+      "tableRowsCount": 5,
+      "kpiItemsCount": 8,
+      "twoColParas": 2,
+      "passed": true
+    },
+    "tier3Formatting": {
+      "fontSize": "18px",
+      "textAlign": "center",
+      "passed": true
+    },
+    "scenariosAndAutoRepair": {
+      "violsBefore": 4,
+      "violsAfter": 0,
+      "scoreAfterRepair": 98,
+      "behoerdeDynamicCopy": true,
+      "verbandDynamicCopy": true,
+      "passed": true
+    },
+    "postgresPersistence": {
+      "runsBefore": 103,
+      "runsAfter": 104,
+      "passed": true
+    },
+    "kiPipelineAndPiiGuard": {
+      "traceSteps": 3,
+      "pgPiiLeaks": 0,
+      "redactionsRecorded": 2,
+      "passed": true
+    },
+    "liveExportsAndOidc": {
+      "idmlFile": "hs-dtp-2027-04.idml.xml",
+      "jsonFile": "hs-dtp-2027-04.dtp.json",
+      "pdfFile": "hs-dtp-2027-04.pdf",
+      "pdfBytes": 3910,
+      "pkceTokenExchanges": 2,
+      "passed": true
+    }
+  }
+}

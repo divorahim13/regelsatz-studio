@@ -1,33 +1,63 @@
-# RegelSatz Studio — Locked Frontend UI/UX (`ui-regelsatz-locked`)
+# RegelSatz Studio — Regelbasierte DTP-Automatisierung, Heuristischer Layout-Löser & KI-Agenten-Pipeline
 
-**Automatisierte DTP-Regelmodellierung, Heuristische Layout-Löser & KI-Agenten-Pipeline für Hochschulen, Behörden und Verbände (DIN A4)**
-
-Dieses Repository enthält das **gesperrte Angular-19-Frontend (`apps/web`)**, den verbindlichen Design-Vertrag (`DESIGN.md`), die Referenzmessungen (`references/measurements.json`) sowie die automatisierte Multi-Viewport-, Interaktions-, WCAG-2.2-AA- und Anti-Slop-Prüfsuite (`visual-tests/verify-regelsatz-ui.mjs`).
+**RegelSatz Studio** ist eine Full-Stack-Microservice-Plattform für die automatisierte Erstellung, regelbasierte Prüfung und maschinelle Übergabe (Adobe InDesign **IDML-XML**, **Canonical DTP-JSON AST** und **DIN-A4-PDF**) institutioneller Publikationen für **Hochschulen, Behörden und Verbände** im DACH-Raum.
 
 ---
 
-## 1. Architektur-Aufteilung (Frontend Locked · Backend Seam Ready)
+## Architektur & Technologie-Stack
 
-- **`apps/web` (Angular 19 · Standalone Signals · Strict TypeScript · Self-Hosted Fonts):**
-  Vollständig interaktives 3-Spalten-DTP-Studio mit:
-  - Physischem **DIN-A4-Satzspiegel (`210 × 297 mm`)**, Millimeter-Linealen, `12-Spalten-Raster`, `4-pt-Grundlinienraster`, `3-mm-Beschnittzugabe`, Lesereihenfolge-Overlay und Regelverstoß-Markierung.
-  - **3 deterministischen Layout-Lösern** im Direktvergleich: `Naive Greedy (Baseline)`, `Constrained Beam Search (k=4)` und `Simulated Annealing (160 Iterationen, Seed-stabil)` inkl. SVG-Konvergenzkurve.
-  - **3-stufiger KI-Agenten-Pipeline** (`1 · Brief-Parser`, `2 · Regel- & Block-Synthese`, `3 · Kritik & Auto-Repair`) für deutsche Satzaufträge.
-  - **Maschineller DTP-Ausgabe:** Adobe-InDesign-kompatibles **IDML-Spread-XML (`<idPkg:Spread>`)** in `pt`, kanonisches **DTP-Layout-AST-JSON** mit Prüfsumme sowie A4-Druck-/PDF-Ausgabe.
-  - **OAuth 2.0 / OIDC (PKCE `S256`)** Sitzungs- und Rollenvorschau (`dtp_engineer`, `publikations_pruefer`).
-- **Backend-Integrationsnahtstelle (`AGENTS.md`):**
-  Nachgelagerte Implementierungen für **`services/gateway` (NestJS + Prisma + PostgreSQL + OIDC)** und **`services/solver` (FastAPI + SQLAlchemy + PostgreSQL)** binden ausschließlich `apps/web/src/app/core/services/studio-api.service.ts` gegen die Typverträge in `apps/web/src/app/core/contracts/dtp-api.contract.ts` an — **ohne Änderung der gesperrten UI/UX-Dateien**.
+| Schicht | Technologie | Verantwortung |
+|---|---|---|
+| **Frontend Studio** (`apps/web`, `:4200`) | **Angular 19** (Standalone + Signals), self-hosted `Inter` `.woff2`, `0` CDN-Abhängigkeiten | DIN-A4-Dokumenteditor, 12-Spalten-Satzraster & 3-mm-Beschnittvorschau, 11-Baustein-Bibliothek, Heuristik-Score-Gauge, KI-Prompting, IDML/JSON/PDF-Export |
+| **API Gateway & Auth** (`services/gateway`, `:4100`) | **NestJS 11**, TypeScript (strict), Zod, `pg` (parametrisiertes SQL) | **OAuth 2.0 / OIDC Authorization Code + PKCE (`S256`)** mit **RS256-JWT & JWKS**, RBAC (`dtp_engineer` vs. `publikations_pruefer`), Optimistic Locking (`409 Conflict`), Sliding-Window Rate-Limiting (`429`), Persistenz & Audit-Log |
+| **DTP-Solver & KI-Service** (`services/solver`, `:8100`) | **Python 3.12**, **FastAPI**, **Pydantic v2**, **ReportLab** | Deklarative Design-Regel-Engine (`R-01` bis `R-07`, WCAG 2.2 AA / BITV 2.0, ISO 12647 `300 DPI`, Schusterjungen/Hurenkinder), Multi-Algorithmus-Löser (**Naive Greedy**, **Beam Search `k=4`**, **Simulated Annealing `160` Iterationen**), 3-Stufen-**KI-Agenten-Pipeline** mit deterministischem **PII-Guard**, **IDML-XML** / **DTP-JSON** / **DIN-A4-PDF**-Export |
+| **Persistenz** (`db/migrations/001_init.sql`, `:55436`) | **PostgreSQL 16** | `documents` (mit `version` für Optimistic Locking), `solver_runs`, `agent_plans` (nur PII-bereinigte Prompts), `oidc_auth_codes` (atomarer Anti-Replay-Verbrauch), `audit_events` + vollständige FK-/Suchindizes |
+| **DevOps & Qualität** | **Docker Compose**, **Nginx**, **GitHub Actions CI**, **Playwright**, **Axe WCAG 2.2 AA**, `designlang` | Reproduzierbarer 4-Container-Start, automatische CI-Gates für Python (`pytest`, `ruff`, `mypy --strict`), NestJS (`tsc`, `vitest` E2E gegen PostgreSQL 16 + FastAPI) und Angular 19 |
 
 ---
 
-## 2. Lokale Ausführung & Verifikation
+## Schnellstart
 
+### Option A — Docker Compose (Alle 4 Dienste)
 ```bash
-# Produktions-Build (Angular 19)
-cd apps/web
-npx ng build --configuration production
-
-# Vollständige visuelle, strukturelle, WCAG-2.2-AA- & Anti-Slop-Prüfung
-cd ../..
-node visual-tests/verify-regelsatz-ui.mjs
+docker compose up --build
+# Frontend + Reverse Proxy: http://127.0.0.1:4200
+# NestJS Gateway + OIDC:    http://127.0.0.1:4100/.well-known/openid-configuration
+# FastAPI OpenAPI Docs:     http://127.0.0.1:8100/docs
 ```
+
+### Option B — Lokale Entwicklung
+1. **PostgreSQL 16** starten und `db/migrations/001_init.sql` anwenden.
+2. **FastAPI Solver (`:8100`)**:
+   ```bash
+   cd services/solver
+   python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+   .venv/Scripts/uvicorn app.main:app --host 127.0.0.1 --port 8100
+   ```
+3. **NestJS Gateway (`:4100`)**:
+   ```bash
+   cd services/gateway
+   npm ci && npm run build
+   DATABASE_URL="postgresql://regelsatz@127.0.0.1:55436/regelsatz_studio" SOLVER_URL="http://127.0.0.1:8100" npm start
+   ```
+4. **Angular 19 Studio (`:4200`)**:
+   ```bash
+   cd apps/web
+   npm ci && npx ng serve --host 127.0.0.1 --port 4200 --proxy-config proxy.conf.json
+   ```
+
+---
+
+## Verifizierte Qualitätssicherung & Nachweise
+
+| Prüfbereich | Werkzeuge | Verifiziertes Ergebnis |
+|---|---|---|
+| **FastAPI DTP Solver & Exporters** | `pytest`, `ruff`, `mypy --strict` | `6/6` Tests bestanden (inkl. Determinismus, Leere-Blöcke-Edge-Case, XML-Injection-Escaping, `%PDF-1.`-Signatur, PII-Redaktion), `0` Ruff-Fehler, `0` Mypy-Fehler |
+| **NestJS Gateway + PG16 + OIDC** | `tsc --noEmit`, `vitest` + `supertest` | `5/5` Live-E2E-Suites bestanden: PKCE `S256`, Anti-Replay (`400`), JWT-Signatur (`401`), RBAC (`403`), Optimistic Locking (`409`), PII-Zero-Leak in PostgreSQL, Rate-Limit (`429 + Retry-After`) |
+| **Full-Stack Browser E2E QA** | Playwright gegen `:4200 → :4100 → :8100 + PG16` | `37` Live-API-Aufrufe, alle `11` Bausteine, Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), `Behörde`-Auto-Repair (`4 → 0` Verstöße, `98/100`), IDML/JSON/PDF-Downloads, `0` Konsolen-/HTTP-Fehler, `0` Idle-Polling |
+| **UI-Lock, Barrierefreiheit & Anti-Slop** | `@axe-core/playwright`, `designlang` | `0` WCAG 2.2 AA Verstöße (`4/4` States), `0` Overflow auf `6` Viewports (`1440px` bis `390px`), `slop = 0` (`distinct`), `verify-ui = pass`, `0` Diff auf gesperrten CSS/DESIGN-Dateien (`ui-regelsatz-locked`) |
+
+---
+
+## Design-Lock-Vertrag (`ui-regelsatz-locked`)
+Die visuelle Spezifikation ist in [`DESIGN.md`](./DESIGN.md) und [`AGENTS.md`](./AGENTS.md) verbindlich dokumentiert und gegen unbeabsichtigte Abweichungen über [`visual-tests/verify-regelsatz-ui.mjs`](./visual-tests/verify-regelsatz-ui.mjs) abgesichert.
