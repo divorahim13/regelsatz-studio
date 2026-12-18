@@ -1,6 +1,20 @@
 # RegelSatz Studio — Regelbasierte DTP-Automatisierung, Heuristischer Layout-Löser & KI-Agenten-Pipeline
 
+[![RegelSatz Studio CI](https://github.com/divorahim13/regelsatz-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/divorahim13/regelsatz-studio/actions/workflows/ci.yml)
+
 **RegelSatz Studio** ist eine Full-Stack-Microservice-Plattform für die automatisierte Erstellung, regelbasierte Prüfung und maschinelle Übergabe (Adobe InDesign **IDML-XML**, **Canonical DTP-JSON AST** und **DIN-A4-PDF**) institutioneller Publikationen für **Hochschulen, Behörden und Verbände** im DACH-Raum.
+
+---
+
+## Vorschau (Verifizierte Live-Screenshots)
+
+| DIN-A4-Dokumenteditor & 11-Baustein-Bibliothek (`Angular 19`) | Heuristischer Layout-Löser (`Naive Greedy` vs. `Beam` vs. `Simulated Annealing`) |
+|---|---|
+| ![Dokumenteditor & Bausteine](./visual-tests/actual/desktop-1440-blocks.png) | ![Heuristischer Layout-Löser & Score-Gauge](./visual-tests/actual/desktop-1440-rules-gauge.png) |
+
+| Maschineller Export (`IDML-XML` / `DTP-JSON` / `PDF`) & `OAuth 2.0 / OIDC PKCE (S256)` |
+|---|
+| ![IDML-XML & OAuth 2.0 OIDC PKCE](./visual-tests/actual/desktop-1440-idml-oidc.png) |
 
 ---
 
@@ -52,7 +66,7 @@ docker compose up --build
 
 | Prüfbereich | Werkzeuge | Verifiziertes Ergebnis |
 |---|---|---|
-| **FastAPI DTP Solver & Exporters** | `pytest`, `ruff`, `mypy --strict` | `6/6` Tests bestanden (inkl. Determinismus, Leere-Blöcke-Edge-Case, XML-Injection-Escaping, `%PDF-1.`-Signatur, PII-Redaktion), `0` Ruff-Fehler, `0` Mypy-Fehler |
+| **FastAPI DTP Solver & Exporters** | `pytest`, `ruff`, `mypy --strict` | `7/7` Tests bestanden (inkl. Determinismus, Leere-Blöcke-Edge-Case, XML-Injection-Escaping, `%PDF-1.`-Signatur, PII-Redaktion, Custom-Prompt-Synthese), `0` Ruff-Fehler, `0` Mypy-Fehler |
 | **NestJS Gateway + PG16 + OIDC** | `tsc --noEmit`, `vitest` + `supertest` | `5/5` Live-E2E-Suites bestanden: PKCE `S256`, Anti-Replay (`400`), JWT-Signatur (`401`), RBAC (`403`), Optimistic Locking (`409`), PII-Zero-Leak in PostgreSQL, Rate-Limit (`429 + Retry-After`) |
 | **Full-Stack Browser E2E QA** | Playwright gegen `:4200 → :4100 → :8100 + PG16` | `37` Live-API-Aufrufe, alle `11` Bausteine, Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), `Behörde`-Auto-Repair (`4 → 0` Verstöße, `98/100`), IDML/JSON/PDF-Downloads, `0` Konsolen-/HTTP-Fehler, `0` Idle-Polling |
 | **UI-Lock, Barrierefreiheit & Anti-Slop** | `@axe-core/playwright`, `designlang` | `0` WCAG 2.2 AA Verstöße (`4/4` States), `0` Overflow auf `6` Viewports (`1440px` bis `390px`), `slop = 0` (`distinct`), `verify-ui = pass`, `0` Diff auf gesperrten CSS/DESIGN-Dateien (`ui-regelsatz-locked`) |
