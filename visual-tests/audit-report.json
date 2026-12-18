@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T19:39:59.213Z",
+  "timestamp": "2026-12-18T01:08:13.520Z",
   "browser": "160.0.8195.19",
   "externalRequests": [],
   "consoleErrors": [],
@@ -13,7 +13,7 @@
     "tier3HeightPx": 52,
     "rightPanelWidthPx": 336,
     "tJunctionAligned": true,
-    "paperFlushUnderTier3": true,
+    "paperTopClearUnderTier3": true,
     "pasteboardBgImage": "none",
     "tabsCount": 2,
     "tilesCount": 11,
@@ -116,7 +116,7 @@
   ],
   "designlangSlop": {
     "url": "http://127.0.0.1:4210",
-    "readAt": "2026-12-17T19:40:05.539Z",
+    "readAt": "2026-12-18T01:08:19.860Z",
     "generic": {
       "score": 0,
       "band": "distinct",

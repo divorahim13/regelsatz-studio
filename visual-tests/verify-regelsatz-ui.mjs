@@ -147,7 +147,7 @@ try {
       tier3HeightPx: Math.round(t3Rect.height),
       rightPanelWidthPx: Math.round(rpRect.width),
       tJunctionAligned: Math.abs(t3Rect.top - rpRect.top) <= 1,
-      paperFlushUnderTier3: Math.abs(paperRect.top - t3Rect.bottom) <= 1,
+      paperTopClearUnderTier3: paperRect.top >= t3Rect.bottom + 10 && paperRect.top <= t3Rect.bottom + 24,
       pasteboardBgImage: getComputedStyle(pasteboard).backgroundImage,
       tabsCount: tabs.length,
       tilesCount: tiles.length,
@@ -278,7 +278,7 @@ try {
   assert.equal(auditReport.measurementsCheck.orangeCircleCount, 1);
   assert.equal(auditReport.measurementsCheck.orangeCircleRadius, '50%');
   assert.equal(auditReport.measurementsCheck.tJunctionAligned, true);
-  assert.equal(auditReport.measurementsCheck.paperFlushUnderTier3, true);
+  assert.equal(auditReport.measurementsCheck.paperTopClearUnderTier3, true);
   assert.equal(auditReport.measurementsCheck.tabsCount, 2);
   assert.equal(auditReport.measurementsCheck.tilesCount, 11);
   assert.equal(auditReport.interactions.floatingDropInsert.passed, true);
